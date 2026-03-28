@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from backend.routers import rituals, items, abilities
+from backend.routers import rituals, items, abilities, chat
 
 app = FastAPI(title="Ordem Paranormal API")
 
@@ -15,6 +15,7 @@ app.add_middleware(
 app.include_router(rituals.router, prefix="/api", tags=["rituals"])
 app.include_router(items.router, prefix="/api", tags=["items"])
 app.include_router(abilities.router, prefix="/api", tags=["abilities"])
+app.include_router(chat.router, tags=["chat"])
 
 # serve the frontend/ folder as static files
 app.mount("/", StaticFiles(directory="frontend", html=True), name="static")

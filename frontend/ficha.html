@@ -127,6 +127,20 @@ button{cursor:pointer}
   background:var(--panel);border-left:1px solid var(--border);
   display:flex;flex-direction:column;overflow:hidden;
 }
+/* ─── COLUMN RESIZERS ─── */
+.col-resizer{
+  width:5px;flex-shrink:0;cursor:col-resize;
+  background:transparent;position:relative;z-index:10;
+  transition:background .15s;
+}
+.col-resizer:hover,.col-resizer.dragging{background:var(--accent);opacity:.5}
+.col-resizer::after{
+  content:'';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:3px;height:40px;border-radius:2px;
+  background:var(--border2);
+  pointer-events:none;
+}
 
 /* ─── CARD ─── */
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r)}
@@ -160,82 +174,70 @@ button{cursor:pointer}
 }
 .port-player{font-size:.68rem;color:var(--muted)}
 
-/* ─── ATTRIBUTES PENTAGON ─── */
-.attrs-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:6px 4px}
-.attrs-container{position:relative;width:232px;height:210px;margin:0 auto}
-#penta-canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:0}
-.attr-wrap{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px}
-.attr-wrap-agi{top:0;left:50%;transform:translateX(-50%)}
-.attr-wrap-str{top:35%;left:0}
-.attr-wrap-int{top:35%;right:0}
-.attr-wrap-pre{bottom:0;left:10%}
-.attr-wrap-vig{bottom:0;right:10%}
-.attr-ring{
-  width:50px;height:50px;border-radius:50%;
-  border:1.5px solid var(--dim);background:var(--bg);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  position:relative;transition:box-shadow .25s,border-color .25s;
+/* ─── ATTRIBUTES LIST (HUD bars) ─── */
+.attrs-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:8px 6px}
+.attrs-list{display:flex;flex-direction:column;gap:4px}
+.attr-row{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:var(--sm);border-left:2px solid transparent;transition:background .15s}
+.attr-row:hover{background:rgba(255,255,255,.03)}
+.attr-row-agi{border-left-color:var(--agi)}
+.attr-row-str{border-left-color:var(--str)}
+.attr-row-int{border-left-color:var(--int)}
+.attr-row-pre{border-left-color:var(--pre)}
+.attr-row-vig{border-left-color:var(--vig)}
+.attr-col-lbl{width:62px;display:flex;flex-direction:column;gap:1px;flex-shrink:0}
+.attr-abbr{font-family:'Orbitron',sans-serif;font-size:.6rem;font-weight:700;letter-spacing:1.5px}
+.attr-full{font-size:.47rem;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
+.attr-col-bar{flex:1;display:flex;gap:2px;align-items:center}
+.attr-pip{flex:1;height:7px;border-radius:1px;background:var(--card2);border:1px solid rgba(255,255,255,.05);transition:background .2s,box-shadow .2s}
+.attr-col-ctrl{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.attr-btn-sm{
+  background:var(--card2);border:1px solid var(--border);border-radius:2px;
+  width:16px;height:16px;cursor:pointer;font-size:.72rem;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;transition:all .1s;line-height:1;
 }
-.attr-wrap-agi .attr-ring{border-color:rgba(34,197,94,.45);box-shadow:0 0 10px rgba(34,197,94,.2),inset 0 0 8px rgba(34,197,94,.05)}
-.attr-wrap-str .attr-ring{border-color:rgba(239,68,68,.45);box-shadow:0 0 10px rgba(239,68,68,.2),inset 0 0 8px rgba(239,68,68,.05)}
-.attr-wrap-int .attr-ring{border-color:rgba(59,130,246,.45);box-shadow:0 0 10px rgba(59,130,246,.2),inset 0 0 8px rgba(59,130,246,.05)}
-.attr-wrap-pre .attr-ring{border-color:rgba(168,85,247,.45);box-shadow:0 0 10px rgba(168,85,247,.2),inset 0 0 8px rgba(168,85,247,.05)}
-.attr-wrap-vig .attr-ring{border-color:rgba(234,179,8,.45);box-shadow:0 0 10px rgba(234,179,8,.2),inset 0 0 8px rgba(234,179,8,.05)}
-.attr-wrap-agi .attr-ring:hover{box-shadow:0 0 18px rgba(34,197,94,.45)}
-.attr-wrap-str .attr-ring:hover{box-shadow:0 0 18px rgba(239,68,68,.45)}
-.attr-wrap-int .attr-ring:hover{box-shadow:0 0 18px rgba(59,130,246,.45)}
-.attr-wrap-pre .attr-ring:hover{box-shadow:0 0 18px rgba(168,85,247,.45)}
-.attr-wrap-vig .attr-ring:hover{box-shadow:0 0 18px rgba(234,179,8,.45)}
-.attr-num{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.45rem;line-height:1}
-.attr-wrap-agi .attr-num{color:var(--agi);text-shadow:0 0 8px rgba(34,197,94,.6)}
-.attr-wrap-str .attr-num{color:var(--str);text-shadow:0 0 8px rgba(239,68,68,.6)}
-.attr-wrap-int .attr-num{color:var(--int);text-shadow:0 0 8px rgba(59,130,246,.6)}
-.attr-wrap-pre .attr-num{color:var(--pre);text-shadow:0 0 8px rgba(168,85,247,.6)}
-.attr-wrap-vig .attr-num{color:var(--vig);text-shadow:0 0 8px rgba(234,179,8,.6)}
-.attr-btns{position:absolute;bottom:-10px;display:flex;gap:2px}
-.attr-btn{
-  background:var(--card2);border:1px solid var(--border2);border-radius:50%;
-  width:16px;height:16px;cursor:pointer;font-size:.7rem;color:var(--muted);
-  display:flex;align-items:center;justify-content:center;transition:all .1s;
-}
-.attr-btn:hover{color:var(--text);background:var(--card3)}
-.attr-lbl{font-size:.5rem;font-weight:700;letter-spacing:.5px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.2}
+.attr-btn-sm:hover{color:var(--text);background:var(--card3)}
+.attr-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.1rem;min-width:16px;text-align:center;line-height:1}
 
 /* ─── NEX / STATS ROW ─── */
 .nex-row{
   display:flex;justify-content:space-between;align-items:center;
-  background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:6px 8px;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:5px 8px;gap:2px;
 }
-.stat-group{display:flex;flex-direction:column;align-items:center;gap:1px}
-.stat-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.9rem;color:var(--accent)}
-.stat-lbl{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stat-group{display:flex;flex-direction:column;align-items:center;gap:0}
+.stat-val{font-family:'Share Tech Mono',monospace;font-weight:700;font-size:.88rem;color:var(--accent)}
+.stat-lbl{font-size:.48rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:1px}
 .stat-inp{
-  background:transparent;border:none;border-bottom:1px dotted var(--dim);
-  color:var(--accent);width:26px;text-align:center;
-  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.9rem;outline:none;
+  background:var(--card2);border:1px solid var(--border);
+  color:var(--accent);width:30px;text-align:center;padding:2px 2px;border-radius:3px;
+  font-family:'Share Tech Mono',monospace;font-size:.82rem;outline:none;
 }
+.stat-inp:focus{border-color:var(--accent);}
+.nex-row .stat-group:first-child .stat-val{color:var(--accent);font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:.5px}
 
 /* ─── RESOURCE BARS (C.R.I.S. style) ─── */
-.res-bar{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:5px 7px}
-.res-header{display:flex;align-items:center;gap:6px;margin-bottom:3px}
-.res-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.68rem;letter-spacing:1px;text-transform:uppercase;min-width:48px}
-.res-track{flex:1;height:9px;background:rgba(0,0,0,.6);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.04)}
+.res-bar{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:5px 8px}
+.res-header{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.res-name{font-family:'Orbitron',sans-serif;font-weight:700;font-size:.56rem;letter-spacing:1.2px;text-transform:uppercase;min-width:48px}
+.res-track{flex:1;height:8px;background:rgba(0,0,0,.7);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.05)}
 .res-fill{height:100%;border-radius:4px;transition:width .38s ease}
-.pv-fill{background:linear-gradient(90deg,#8b0020,#cc2040,var(--pv2))}
-.san-fill{background:linear-gradient(90deg,#4a0090,#7a20c0,var(--san2))}
-.pe-fill{background:linear-gradient(90deg,#804000,#c06000,var(--pe2))}
-/* Colored left border per resource type */
-.res-bar:has(.pv-fill){border-left:2px solid rgba(255,60,90,.6)}
-.res-bar:has(.san-fill){border-left:2px solid rgba(157,78,221,.6)}
-.res-bar:has(.pe-fill){border-left:2px solid rgba(255,140,0,.6)}
+.pv-fill{background:linear-gradient(90deg,#7a001a,#cc2040,var(--pv2))}
+.san-fill{background:linear-gradient(90deg,#380080,#7a20c0,var(--san2))}
+.pe-fill{background:linear-gradient(90deg,#6a3200,#c05800,var(--pe2))}
+/* Colored left border + warn state */
+.res-bar:has(.pv-fill){border-left:2px solid rgba(255,60,90,.55)}
+.res-bar:has(.san-fill){border-left:2px solid rgba(157,78,221,.55)}
+.res-bar:has(.pe-fill){border-left:2px solid rgba(255,140,0,.55)}
+.res-bar.pv-warn{box-shadow:0 0 12px rgba(255,60,90,.25);border-color:rgba(255,60,90,.45)!important}
+.res-bar.san-warn{box-shadow:0 0 12px rgba(157,78,221,.25);border-color:rgba(157,78,221,.45)!important}
 .res-controls{display:flex;align-items:center;justify-content:center;gap:3px}
 .res-btn{
-  width:19px;height:19px;background:var(--card2);border:1px solid var(--border);
-  border-radius:var(--sm);color:var(--muted);cursor:pointer;font-size:.78rem;
-  display:flex;align-items:center;justify-content:center;transition:all .12s;
+  width:20px;height:20px;background:var(--card2);border:1px solid var(--border);
+  border-radius:var(--sm);color:var(--muted);cursor:pointer;font-size:.82rem;
+  display:flex;align-items:center;justify-content:center;transition:all .12s;line-height:1;
 }
 .res-btn:hover{color:var(--text);background:var(--card3);border-color:var(--border2)}
-.res-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.87rem;min-width:75px;text-align:center}
+.res-val{font-family:'Share Tech Mono',monospace;font-size:.88rem;min-width:75px;text-align:center;letter-spacing:.5px}
 .pv-color{color:var(--pv2);text-shadow:0 0 8px rgba(255,60,90,.5)}
 .san-color{color:var(--san2);text-shadow:0 0 8px rgba(157,78,221,.5)}
 .pe-color{color:var(--pe2);text-shadow:0 0 8px rgba(255,140,0,.5)}
@@ -247,22 +249,24 @@ button{cursor:pointer}
 }
 .def-badge{
   display:flex;flex-direction:column;align-items:center;
-  padding:6px 14px;border:1.5px solid rgba(0,207,255,.4);border-radius:var(--r);
+  padding:8px 16px;border:1.5px solid rgba(0,207,255,.4);border-radius:var(--r);
   background:rgba(0,207,255,.06);flex-shrink:0;
   box-shadow:0 0 16px rgba(0,207,255,.18),inset 0 0 12px rgba(0,207,255,.06);
+  min-width:72px;
 }
-.def-big{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:2rem;color:var(--accent);line-height:1;text-shadow:0 0 12px rgba(0,207,255,.6)}
+.def-big{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:2.2rem;color:var(--accent);line-height:1;text-shadow:0 0 12px rgba(0,207,255,.6)}
 .def-label{font-size:.55rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:1px}
-.def-formula{font-size:.55rem;color:var(--dim)}
-.def-extras{flex:1;display:flex;flex-direction:column;gap:4px}
+.def-formula{font-size:.53rem;color:var(--text2);margin-top:3px;background:var(--bg);border-radius:3px;padding:1px 5px;border:1px solid var(--border);white-space:nowrap;text-align:center}
+.def-extras{flex:1;display:flex;flex-direction:column;gap:5px}
 .def-row{display:flex;justify-content:space-between;align-items:center}
 .def-row-lbl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 .def-row-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.87rem}
 .def-inp{
-  background:transparent;border:none;border-bottom:1px dotted var(--dim);
-  color:var(--text);width:28px;text-align:center;outline:none;
-  font-family:'Rajdhani',sans-serif;font-size:.78rem;font-weight:700;
+  background:var(--card2);border:1px solid var(--border);
+  color:var(--text);width:32px;text-align:center;outline:none;padding:2px 3px;border-radius:3px;
+  font-family:'Rajdhani',sans-serif;font-size:.82rem;font-weight:700;
 }
+.def-inp:focus{border-color:var(--accent)}
 
 /* ─── MINI FIELDS ─── */
 .mini-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:5px 8px}
@@ -295,60 +299,102 @@ button{cursor:pointer}
 }
 .char-field input:focus,.char-field select:focus{border-color:var(--accent)}
 
-/* ─── SKILLS TABLE ─── */
+/* ─── NEX PROGRESS CARD ─── */
+.nex-progress-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:7px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:7px;
+}
+.nex-prog-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:.72rem;padding:3px 9px;border-radius:10px;
+  border:1px solid var(--border2);background:var(--card2);
+  white-space:nowrap;
+}
+.nex-prog-pill.ok{background:rgba(0,207,255,.12);border-color:var(--accbdr);color:var(--accent)}
+.nex-prog-pill.warn{background:rgba(234,179,8,.1);border-color:rgba(234,179,8,.4);color:#eab308}
+.nex-prog-pill.miss{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35);color:#ef4444}
+.nex-prog-pill.dim{background:var(--card2);border-color:var(--border);color:var(--muted)}
+.nex-prog-sep{flex:1;min-width:4px}
+.nex-prog-next{font-size:.65rem;color:var(--muted);font-style:italic;width:100%;margin-top:1px}
+/* ─── SKILLS SECTION (inline) ─── */
 .skills-section{flex:1}
-.skills-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.skills-hdr h2{font-family:'Rajdhani',sans-serif;font-size:.95rem;font-weight:600}
+.skills-hdr{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.skills-hdr h2{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.9rem;flex:1;margin:0}
 .trained-badge{
-  font-size:.7rem;padding:2px 9px;border-radius:10px;
+  font-size:.7rem;padding:2px 9px;border-radius:10px;flex-shrink:0;
   background:var(--accdim);color:var(--accent);border:1px solid var(--accbdr);
 }
+.skills-search-inp{
+  background:var(--card2);border:1px solid var(--border2);color:var(--text);
+  width:100%;padding:4px 8px;border-radius:var(--xs);font-size:.75rem;outline:none;
+  margin-bottom:5px;box-sizing:border-box;
+}
+.skills-search-inp:focus{border-color:var(--accent)}
+.skills-legend{font-size:.6rem;color:var(--muted);margin-top:5px;padding-top:5px;border-top:1px solid var(--border)}
+/* ─── CHAT (Oráculo) ─── */
+#tab-chat{gap:0;padding:8px;overflow:hidden}
+.chat-hdr{display:flex;justify-content:space-between;align-items:center;padding:0 0 8px;flex-shrink:0;border-bottom:1px solid var(--border);margin-bottom:8px}
+.chat-hdr-title{font-family:'Rajdhani',sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent)}
+.chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 0 8px;min-height:0}
+.chat-bubble{padding:8px 10px;border-radius:var(--r);font-size:.79rem;line-height:1.6;max-width:93%;word-break:break-word;white-space:pre-wrap}
+.chat-bubble.user{background:var(--accdim);border:1px solid var(--accbdr);color:var(--accent);align-self:flex-end;border-bottom-right-radius:2px}
+.chat-bubble.bot{background:var(--card);border:1px solid var(--border);color:var(--text);align-self:flex-start;border-bottom-left-radius:2px}
+.chat-bubble.typing{opacity:.45;font-style:italic;animation:blink .9s step-end infinite}
+@keyframes blink{0%,100%{opacity:.45}50%{opacity:.2}}
+.chat-input-area{display:flex;gap:6px;flex-shrink:0;padding-top:8px;border-top:1px solid var(--border);margin-top:2px}
+.chat-inp{flex:1;background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:var(--xs);padding:6px 8px;font-size:.78rem;resize:none;outline:none;font-family:inherit;line-height:1.45}
+.chat-inp:focus{border-color:var(--accent)}
+.chat-send-btn{flex-shrink:0;align-self:flex-end}
+.chat-action-row{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0 2px}
+.chat-action-btn{font-size:.72rem;padding:4px 12px;border-radius:var(--xs);background:rgba(0,207,255,.1);border:1px solid var(--accbdr);color:var(--accent);cursor:pointer;transition:background .15s;font-family:inherit}
+.chat-action-btn:hover:not(:disabled){background:rgba(0,207,255,.25)}
+.chat-action-btn:disabled{opacity:.45;cursor:default}
+.chat-engine-badge{font-size:.6rem;color:var(--muted);padding:1px 5px;border-radius:2px;border:1px solid var(--border);margin-left:4px;vertical-align:middle}
+/* ─── SKILLS TABLE ─── */
 .skills-table{width:100%;border-collapse:collapse}
 .skills-table thead th{
-  font-family:'Rajdhani',sans-serif;font-size:.6rem;font-weight:600;color:var(--muted);
-  text-transform:uppercase;letter-spacing:.5px;padding:4px 5px;
-  border-bottom:1px solid var(--border);text-align:left;
-  position:sticky;top:0;background:var(--bg);z-index:2;
+  font-family:'Rajdhani',sans-serif;font-size:.65rem;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.5px;padding:8px 8px 6px;
+  border-bottom:2px solid var(--border);text-align:left;
+  position:sticky;top:0;background:var(--panel);z-index:2;
 }
 .skills-table thead th.tc{text-align:center}
-.skills-table td{padding:2px 5px;border-bottom:1px solid rgba(30,30,42,.9);font-size:.77rem;vertical-align:middle}
+.skills-table td{padding:6px 8px;border-bottom:1px solid var(--border);font-size:.84rem;vertical-align:middle}
 .skills-table td.tc{text-align:center}
-.skills-table tr:hover{background:rgba(255,255,255,.02)}
-/* ficha.js generates these class names */
-.skills-table tr.trained-row td,.skills-table tr.sk-trained td{color:var(--text)}
-.skills-table tr.disabled-skill td,.skills-table tr.sk-disabled td{opacity:.28}
-.skills-table tr.origin-row .skill-name-cell,.skills-table tr.sk-origin .sk-name{color:var(--accent);font-weight:600}
-.skill-name-cell{font-weight:500;min-width:88px;cursor:default}
+.skills-table tr:hover td{background:rgba(255,255,255,.03)}
+.skills-table tr.sk-trained td{color:var(--text)}
+.skills-table tr.sk-disabled{opacity:.25}
+.skills-table tr.sk-origin .sk-name{color:var(--accent);font-weight:700}
+.sk-name{font-weight:500;cursor:default}
 .mark-carga,.sk-mark-c{font-size:.58rem;vertical-align:super;margin-left:1px;color:var(--pe2)}
 .mark-trained,.sk-mark-t{font-size:.58rem;vertical-align:super;margin-left:1px;color:var(--san2)}
 .attr-pip{
   font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.6rem;
-  padding:1px 4px;border-radius:2px;display:inline-block;min-width:26px;text-align:center;
+  padding:1px 4px;border-radius:2px;display:inline-block;min-width:28px;text-align:center;
 }
 .attr-pip-agi{background:var(--agidim);color:var(--agi)}
 .attr-pip-str{background:var(--strdim);color:var(--str)}
 .attr-pip-int{background:var(--intdim);color:var(--int)}
 .attr-pip-pre{background:var(--predim);color:var(--pre)}
 .attr-pip-vig{background:var(--vigdim);color:var(--vig)}
-.dice-cell{font-family:'Share Tech Mono',monospace;font-size:.72rem;color:var(--muted)}
+.sk-dice{font-family:'Share Tech Mono',monospace;font-size:.75rem;color:var(--muted);text-align:center}
 .train-sel{
   background:var(--card);border:1px solid var(--border);color:var(--text);
-  padding:1px 3px;border-radius:var(--xs);font-size:.68rem;cursor:pointer;outline:none;width:100%;
+  padding:3px 5px;border-radius:var(--xs);font-size:.76rem;cursor:pointer;outline:none;width:100%;
   transition:border-color .15s;
 }
 .train-sel:focus{border-color:var(--accent)}
-.bonus-cell{color:var(--muted);font-size:.73rem}
+.bonus-cell{font-family:'Share Tech Mono',monospace;font-size:.77rem;color:var(--muted);text-align:center}
 .outros-inp{
-  background:var(--card);border:1px solid var(--border);color:var(--text);
-  width:34px;padding:1px 3px;border-radius:var(--xs);font-size:.73rem;text-align:center;outline:none;
+  background:var(--card);border:1px solid var(--border2);color:var(--text);
+  width:42px;padding:3px 4px;border-radius:var(--xs);font-size:.77rem;text-align:center;outline:none;
 }
 .outros-inp:focus{border-color:var(--accent)}
-.total-cell{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.87rem;color:var(--muted)}
-.total-trained{color:var(--accent2)}
-.roll-btn{background:none;border:none;cursor:pointer;font-size:.8rem;opacity:.35;transition:opacity .12s;padding:2px}
+.total-cell{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;color:var(--muted);text-align:center}
+.total-trained{color:var(--accent2)!important}
+.roll-btn{background:none;border:none;cursor:pointer;font-size:1rem;opacity:.4;transition:opacity .12s;padding:2px}
 .roll-btn:hover{opacity:1}
 .roll-btn:disabled{opacity:.1;cursor:not-allowed}
-.skills-legend{font-size:.6rem;color:var(--muted);margin-top:5px;padding-top:5px;border-top:1px solid var(--border)}
 
 /* ─── COMBAT PANEL (Arquivista rodada) ─── */
 .combat-panel{
@@ -407,15 +453,15 @@ button{cursor:pointer}
 /* ─── ITEM CARDS ─── */
 .item-card{
   background:var(--card);border:1px solid var(--border);border-radius:var(--r);
-  padding:7px 9px;transition:border-color .15s;
+  padding:7px 9px;transition:border-color .15s,box-shadow .15s;
 }
 .item-card:hover{border-color:var(--border2)}
 /* ficha.js uses item-card-header, ficha.html also uses item-card-hdr */
 .item-card-header,.item-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
-.item-name{font-weight:600;font-size:.84rem}
+.item-name{font-weight:600;font-size:.84rem;font-family:'Rajdhani',sans-serif}
 .item-actions{display:flex;gap:1px}
-.ic-btn{background:none;border:none;cursor:pointer;font-size:.82rem;padding:2px 5px;opacity:.45;transition:all .14s;border-radius:3px}
-.ic-btn:hover{opacity:1}
+.ic-btn{background:none;border:none;cursor:pointer;font-size:.82rem;padding:2px 5px;opacity:.35;transition:all .14s;border-radius:3px}
+.ic-btn:hover{opacity:1;background:var(--card2)}
 .ic-btn.danger:hover{background:rgba(239,68,68,.12);color:#ef4444}
 /* ficha.js uses item-detail and detail-tag; aliases for item-tags and tag */
 .item-detail,.item-tags{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:2px}
@@ -436,8 +482,56 @@ button{cursor:pointer}
 .dominio-card{background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.3);border-radius:var(--r);padding:8px}
 /* ficha.js uses equip-label, ficha.html uses equip-check */
 .equip-label,.equip-check{display:flex;align-items:center;gap:6px;cursor:pointer}
-.equip-label input[type=checkbox],.equip-check input[type=checkbox]{accent-color:var(--accent);cursor:pointer}
-.equipped-card{border-left:3px solid var(--accent)}
+.equip-label input[type=checkbox],.equip-check input[type=checkbox]{accent-color:var(--accent);cursor:pointer;width:12px;height:12px}
+
+/* ─── ARMOR ITEM CARDS ─── */
+.equipped-card{border-left:3px solid var(--accent);box-shadow:inset 3px 0 12px rgba(0,207,255,.06)}
+.armor-card{
+  background:var(--card);border:1px solid var(--border2);border-radius:var(--r);
+  padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s;
+}
+.armor-card.is-equipped{
+  border-color:rgba(0,207,255,.4);
+  box-shadow:0 0 12px rgba(0,207,255,.1),inset 0 0 20px rgba(0,207,255,.03);
+}
+.armor-card-top{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;
+}
+.armor-card-icon{font-size:1.35rem;flex-shrink:0;line-height:1}
+.armor-card-info{flex:1;min-width:0}
+.armor-card-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.92rem;color:var(--text);display:block;line-height:1.2}
+.armor-card-type{font-size:.6rem;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin-top:1px}
+.armor-card-badge{
+  font-family:'Share Tech Mono',monospace;font-size:.78rem;
+  padding:3px 9px;border-radius:10px;white-space:nowrap;flex-shrink:0;
+  background:var(--accdim);color:var(--accent);border:1px solid var(--accbdr);
+}
+.armor-card.is-equipped .armor-card-badge{
+  background:rgba(0,207,255,.18);
+  box-shadow:0 0 8px rgba(0,207,255,.35);
+}
+.armor-toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:5px 10px;border-top:1px solid var(--border);background:var(--bg);
+}
+.armor-toggle-lbl{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:5px}
+.armor-toggle-lbl input[type=checkbox]{accent-color:var(--accent);cursor:pointer;width:13px;height:13px}
+.armor-toggle-lbl.on{color:var(--accent)}
+.armor-card-actions{display:flex;gap:1px}
+
+/* ─── PROTECTION CHIPS (def-block area) ─── */
+.prot-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px 2px 5px;border-radius:10px;font-size:.67rem;
+  background:var(--accdim);color:var(--accent);
+  border:1px solid var(--accbdr);white-space:nowrap;
+}
+.prot-tag em{font-style:normal;opacity:.8}
+/* protection display section */
+.prot-slots{display:flex;flex-direction:column;gap:4px;min-height:16px;}
+.prot-tag strong{font-weight:600}
+.prot-tag-rem{background:none;border:none;cursor:pointer;padding:0 0 0 2px;font-size:.6rem;color:var(--muted);line-height:1;flex-shrink:0;transition:color .12s}
+.prot-tag-rem:hover{color:var(--pv2)}
 
 /* ─── PATENTE ─── */
 .patente-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:6px 10px}
@@ -466,6 +560,29 @@ button{cursor:pointer}
 
 /* ─── COMBATE full page ─── */
 #page-combate{flex-direction:column;padding:12px 16px;gap:10px;overflow-y:auto}
+#page-exportar{flex-direction:column;padding:12px 16px;gap:12px;overflow-y:auto}
+/* ─── Export Sheet ─── */
+.exp-header{background:var(--card);border:1px solid rgba(0,207,255,.25);border-radius:var(--r);padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.exp-name{font-family:'Orbitron',monospace;font-size:1.25rem;color:var(--accent);text-shadow:0 0 12px rgba(0,207,255,.35);margin:0 0 4px}
+.exp-sub{font-size:.75rem;color:var(--muted);font-family:'Rajdhani',sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.exp-resources{display:flex;gap:8px;flex-wrap:wrap}
+.exp-res-box{background:var(--card2);border:1px solid var(--border2);border-radius:var(--sm);padding:6px 12px;text-align:center;min-width:52px}
+.exp-res-lbl{display:block;font-size:.52rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:2px;font-family:'Rajdhani',sans-serif;font-weight:700}
+.exp-res-val{font-family:'Share Tech Mono',monospace;font-size:.9rem;font-weight:700}
+.exp-attrs{display:flex;gap:6px;flex-wrap:wrap}
+.exp-attr-box{background:var(--card);border:1px solid var(--border);border-radius:var(--sm);padding:8px 10px;text-align:center;flex:1;min-width:52px}
+.exp-attr-name{display:block;font-size:.52rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:3px;font-family:'Rajdhani',sans-serif;font-weight:700}
+.exp-attr-val{font-family:'Share Tech Mono',monospace;font-size:1.2rem;color:var(--text);font-weight:700}
+.exp-section{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.exp-section-hdr{font-family:'Rajdhani',sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:5px;margin-bottom:2px}
+.exp-skills-grid{display:flex;flex-direction:column;gap:4px}
+.exp-skill{display:grid;grid-template-columns:1fr auto auto auto auto;align-items:center;gap:6px;background:var(--card2);border-radius:var(--sm);padding:4px 8px;font-size:.72rem}
+.exp-entry{background:var(--card2);border-radius:var(--sm);padding:6px 10px;font-size:.73rem}
+.exp-entry b{color:var(--text)}
+.exp-pe{background:rgba(0,207,255,.1);border:1px solid rgba(0,207,255,.25);border-radius:3px;padding:1px 5px;font-size:.62rem;color:var(--accent);font-family:'Share Tech Mono',monospace;margin-left:4px}
+.exp-tag{background:rgba(155,89,182,.15);border:1px solid rgba(155,89,182,.3);border-radius:3px;padding:1px 5px;font-size:.62rem;color:#bc8cff;font-family:'Share Tech Mono',monospace;margin-left:2px}
+.exp-desc{font-size:.68rem;color:var(--muted);margin-top:3px;line-height:1.4}
+@media print{.main-tabs,.rpanel-tab,.btn{display:none!important}#page-exportar{display:flex!important}.page:not(#page-exportar){display:none!important}}
 
 /* ─── GRIMOIRE GRID ─── */
 .grimoire-grid{
@@ -477,33 +594,93 @@ button{cursor:pointer}
 .modal-overlay.active{display:flex}
 .modal{background:var(--panel);border:1px solid var(--border2);border-radius:var(--r);width:500px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow2)}
 /* ─── BROWSER MODAL ─── */
-#browser-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:flex-start;justify-content:center;z-index:310;backdrop-filter:blur(3px);padding:32px 16px;overflow-y:auto}
+#browser-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:flex-start;justify-content:center;z-index:310;backdrop-filter:blur(4px);padding:28px 16px;overflow-y:auto}
 #browser-overlay.active{display:flex}
-.browser-box{background:var(--panel);border:1px solid var(--border2);border-radius:var(--r);width:min(760px,96vw);box-shadow:var(--shadow2);display:flex;flex-direction:column;max-height:84vh}
-.browser-hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--panel);z-index:1;gap:8px}
-.browser-hdr h3{font-family:'Rajdhani',sans-serif;font-size:1.05rem;font-weight:700;flex:1}
-.browser-search{background:var(--card);border:1px solid var(--border);color:var(--text);padding:5px 10px;border-radius:var(--sm);outline:none;width:200px;font-size:.8rem}
+.browser-box{background:var(--panel);border:1px solid var(--border2);border-radius:var(--r);width:min(820px,97vw);box-shadow:0 8px 60px rgba(0,0,0,.95);display:flex;flex-direction:column;max-height:88vh}
+.browser-hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border2);position:sticky;top:0;background:var(--panel);z-index:1;gap:8px}
+.browser-hdr h3{font-family:'Rajdhani',sans-serif;font-size:1.15rem;font-weight:700;flex:1;color:var(--text)}
+.browser-search{background:var(--card2);border:1px solid var(--border2);color:var(--text);padding:6px 12px;border-radius:var(--sm);outline:none;width:220px;font-size:.82rem}
 .browser-search:focus{border-color:var(--accent)}
-.browser-filters{display:flex;flex-wrap:wrap;gap:4px;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--panel)}
-.browser-filters select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:var(--sm);font-size:.75rem;outline:none}
+.browser-filters{display:flex;flex-wrap:wrap;gap:6px;padding:9px 16px;border-bottom:1px solid var(--border2);background:var(--card)}
+.browser-filters select{background:var(--card2);border:1px solid var(--border2);color:var(--text);padding:5px 10px;border-radius:var(--sm);font-size:.78rem;outline:none;cursor:pointer}
 .browser-filters select:focus{border-color:var(--accent)}
-.browser-body{overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.brow-item{background:var(--card);border:1px solid var(--border);border-radius:var(--sm);overflow:hidden}
-.brow-item-hdr{display:flex;align-items:center;gap:6px;padding:7px 10px;cursor:pointer}
-.brow-item-hdr:hover{background:rgba(255,255,255,.03)}
-.brow-item-name{font-weight:600;font-size:.85rem;flex:1}
+.browser-body{overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
+/* ─── Wizard C.R.I.S. ─── */
+#wiz-overlay{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;align-items:flex-start;justify-content:center;z-index:400;backdrop-filter:blur(6px);padding:24px 16px;overflow-y:auto}
+#wiz-overlay.active{display:flex}
+.wiz-box{background:var(--panel);border:1px solid rgba(155,89,182,.4);border-radius:var(--r);width:min(720px,97vw);box-shadow:0 8px 60px rgba(0,0,0,.95);display:flex;flex-direction:column;max-height:90vh}
+.wiz-hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid rgba(155,89,182,.3);background:linear-gradient(135deg,rgba(155,89,182,.12),rgba(108,52,131,.08))}
+.wiz-hdr h2{font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;color:#bc8cff;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.wiz-steps{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0}
+.wiz-step-btn{flex:1;padding:9px 4px;font-size:.6rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;font-family:'Rajdhani',sans-serif;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;position:relative}
+.wiz-step-btn.done{color:#27ae60}
+.wiz-step-btn.active{color:#bc8cff;border-bottom-color:#9b59b6}
+.wiz-step-btn:disabled{cursor:default}
+.wiz-body{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px;flex:1}
+.wiz-fld{display:flex;flex-direction:column;gap:5px}
+.wiz-lbl{font-size:.6rem;text-transform:uppercase;letter-spacing:.7px;color:#bc8cff;font-weight:700;font-family:'Rajdhani',sans-serif}
+.wiz-val{background:var(--card2);border:1px solid var(--border2);border-radius:var(--sm);padding:8px 12px;font-size:.82rem;color:var(--text);font-family:'Rajdhani',sans-serif;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.wiz-copy-btn{align-self:flex-end;font-size:.62rem;padding:3px 10px;border-radius:var(--sm);background:rgba(155,89,182,.15);border:1px solid rgba(155,89,182,.4);color:#bc8cff;cursor:pointer;transition:all .2s}
+.wiz-copy-btn:hover{background:rgba(155,89,182,.3)}
+.wiz-copy-btn.copied{background:rgba(39,174,96,.2);border-color:rgba(39,174,96,.4);color:#27ae60}
+.wiz-skill-grid{display:flex;flex-direction:column;gap:3px}
+.wiz-skill-row{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border-radius:var(--sm);padding:5px 10px;font-size:.74rem}
+.wiz-skill-row .wiz-skill-name{color:var(--text)}
+.wiz-skill-row .wiz-skill-tr{color:#f39c12;letter-spacing:2px}
+.wiz-skill-warn{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3);border-radius:var(--sm);padding:8px 12px;font-size:.74rem;color:#e74c3c}
+.wiz-section-lbl{font-family:'Rajdhani',sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:4px}
+.wiz-ftr{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-top:1px solid var(--border);flex-shrink:0;gap:8px}
+.wiz-progress{font-size:.65rem;color:var(--muted);font-family:'Rajdhani',sans-serif}
+/* Circle group headers */
+.brow-circ-hdr{display:flex;align-items:center;gap:8px;padding:6px 2px;margin-top:10px}
+.brow-circ-hdr:first-child{margin-top:0}
+.brow-circ-badge{font-family:'Orbitron',sans-serif;font-size:.6rem;font-weight:700;padding:3px 11px;border-radius:10px;letter-spacing:1px;white-space:nowrap}
+.brow-circ-0 .brow-circ-badge{background:rgba(100,116,139,.15);color:#94a3b8;border:1px solid rgba(100,116,139,.35)}
+.brow-circ-1 .brow-circ-badge{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+.brow-circ-2 .brow-circ-badge{background:rgba(96,165,250,.12);color:#60a5fa;border:1px solid rgba(96,165,250,.3)}
+.brow-circ-3 .brow-circ-badge{background:rgba(251,191,36,.12);color:#fbbf24;border:1px solid rgba(251,191,36,.3)}
+.brow-circ-4 .brow-circ-badge{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.brow-circ-sep{flex:1;height:1px;background:var(--border)}
+.brow-circ-count{font-size:.62rem;color:var(--muted);white-space:nowrap}
+/* Ritual cards */
+.brow-ritual-card{background:var(--card);border:1px solid var(--border2);border-left:3px solid;border-radius:var(--sm);transition:background .15s;overflow:hidden}
+.brow-ritual-card:hover{background:var(--card2)}
+.brow-ritual-top{display:flex;align-items:center;gap:6px;padding:9px 10px 8px}
+.brow-ritual-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;color:var(--text);flex:1;min-width:0}
+.brow-elem-badge{font-size:.65rem;padding:2px 8px;border-radius:10px;white-space:nowrap;font-weight:600;letter-spacing:.3px;flex-shrink:0}
+.brow-elem-sangue{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35)}
+.brow-elem-morte{background:rgba(148,163,184,.12);color:#94a3b8;border:1px solid rgba(148,163,184,.3)}
+.brow-elem-conhecimento{background:rgba(96,165,250,.15);color:#60a5fa;border:1px solid rgba(96,165,250,.35)}
+.brow-elem-energia{background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.35)}
+.brow-elem-medo{background:rgba(192,132,252,.15);color:#c084fc;border:1px solid rgba(192,132,252,.35)}
+.brow-ritual-pe{font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--pe2);background:var(--pebg);border:1px solid rgba(255,140,0,.25);border-radius:10px;padding:2px 8px;white-space:nowrap;flex-shrink:0}
+/* Stats row — always visible */
+.brow-ritual-stats{display:flex;flex-wrap:wrap;gap:4px;padding:0 10px 8px;align-items:center}
+.brow-rst{display:flex;flex-direction:column;background:var(--card2);border:1px solid var(--border);border-radius:3px;padding:3px 8px;font-size:.72rem;color:var(--text2);white-space:nowrap}
+.brow-rst em{font-size:.58rem;color:var(--muted);font-style:normal;text-transform:uppercase;letter-spacing:.4px;line-height:1;margin-bottom:1px}
+.brow-ritual-expand{margin-left:auto;padding:2px 8px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.68rem;border-radius:10px;white-space:nowrap;transition:all .12s;flex-shrink:0}
+.brow-ritual-expand:hover{color:var(--text2);border-color:var(--border2)}
+/* Expandable description */
+.brow-ritual-desc{padding:0 12px;font-size:.78rem;color:var(--text2);line-height:1.65;max-height:0;overflow:hidden;transition:max-height .28s ease,padding .2s;background:var(--bg)}
+.brow-ritual-desc.open{max-height:420px;padding:10px 12px;border-top:1px solid var(--border)}
+.brow-ritual-desc strong{color:var(--text);font-size:.7rem;text-transform:uppercase;letter-spacing:.4px}
+/* Items browser */
+.brow-item{background:var(--card);border:1px solid var(--border2);border-radius:var(--sm);overflow:hidden}
+.brow-item-hdr{display:flex;align-items:center;gap:6px;padding:8px 10px;cursor:pointer}
+.brow-item-hdr:hover{background:var(--card2)}
+.brow-item-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.92rem;color:var(--text);flex:1}
 .brow-item-badge{font-size:.67rem;padding:2px 7px;border-radius:10px;background:var(--accdim);color:var(--accent);border:1px solid var(--accbdr);white-space:nowrap}
 .brow-item-badge.mf{background:rgba(59,130,246,.12);color:#60a5fa;border-color:rgba(59,130,246,.3)}
 .brow-item-badge.fm{background:rgba(168,85,247,.12);color:#c084fc;border-color:rgba(168,85,247,.3)}
-.brow-item-add{padding:3px 10px;font-size:.72rem;border:1px solid var(--border);border-radius:var(--sm);background:transparent;color:var(--accent);cursor:pointer;white-space:nowrap}
-.brow-item-add:hover{background:var(--accdim)}
-.brow-item-body{padding:0 10px 8px;font-size:.77rem;color:var(--muted);line-height:1.5;display:none;border-top:1px solid var(--border)}
+.brow-item-add{padding:4px 12px;font-size:.72rem;border:1px solid var(--accbdr);border-radius:var(--sm);background:var(--accdim);color:var(--accent);cursor:pointer;white-space:nowrap;transition:all .12s;flex-shrink:0}
+.brow-item-add:hover{background:rgba(0,207,255,.2)}
+.brow-item-body{padding:0 10px 8px;font-size:.77rem;color:var(--text2);line-height:1.5;display:none;border-top:1px solid var(--border)}
 .brow-item-body.open{display:block}
-.brow-item-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
-.brow-item-meta span{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:.68rem;color:var(--text2)}
-.browser-empty{text-align:center;color:var(--muted);font-size:.82rem;padding:28px 0}
-.brow-cat-tabs{display:flex;gap:2px;padding:6px 14px;border-bottom:1px solid var(--border);background:var(--panel)}
-.brow-cat-tab{padding:4px 12px;border-radius:10px;font-size:.72rem;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer}
+.brow-item-meta{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px}
+.brow-item-meta span{background:var(--card2);border:1px solid var(--border);border-radius:3px;padding:2px 7px;font-size:.68rem;color:var(--text2)}
+.browser-empty{text-align:center;color:var(--muted);font-size:.85rem;padding:36px 0}
+.brow-cat-tabs{display:flex;gap:3px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--panel);flex-wrap:wrap}
+.brow-cat-tab{padding:4px 12px;border-radius:10px;font-size:.72rem;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;transition:all .12s}
 .brow-cat-tab.active{background:var(--accdim);border-color:var(--accbdr);color:var(--accent)}
 .modal-hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--panel);z-index:1}
 .modal-hdr h3{font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:600}
@@ -545,7 +722,7 @@ button{cursor:pointer}
   background:var(--card2);border:1px solid var(--accent);border-radius:var(--r);
   padding:10px 24px;font-family:'Share Tech Mono',monospace;font-size:.85rem;
   color:var(--accent);box-shadow:0 0 30px rgba(232,149,58,.35),0 4px 16px rgba(0,0,0,.6);
-  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:200;
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:400;
   text-align:center;min-width:200px;transform:translateX(-50%) translateY(8px);
 }
 .roll-popup.visible{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -686,6 +863,18 @@ body::before{
 .rit-ativo-section{border-color:rgba(0,207,255,.18);background:linear-gradient(135deg,rgba(0,207,255,.05),transparent)}
 /* Ritual card hover */
 .item-card:hover{border-color:rgba(0,207,255,.25);box-shadow:0 2px 10px rgba(0,207,255,.08)}
+/* ─── DOMÍNIO ATIVO WIDGET ─── */
+.dom-atv-widget{background:linear-gradient(135deg,rgba(155,89,182,.18),rgba(155,89,182,.06));border:1px solid rgba(155,89,182,.5);border-radius:var(--r);padding:8px 10px;margin-bottom:8px;display:none}
+.dom-atv-widget.active{display:block;animation:domPulse 2s ease-in-out infinite}
+@keyframes domPulse{0%,100%{border-color:rgba(155,89,182,.5);box-shadow:0 0 6px rgba(155,89,182,.2)}50%{border-color:rgba(188,140,255,.8);box-shadow:0 0 14px rgba(155,89,182,.45)}}
+.dom-atv-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.dom-atv-name{flex:1;font-weight:700;font-size:.78rem;color:#bc8cff;font-family:'Rajdhani',sans-serif}
+.dom-atv-bar-wrap{height:6px;background:rgba(155,89,182,.2);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.dom-atv-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,#9b59b6,#bc8cff);transition:width .4s ease}
+.dom-atv-info{display:flex;justify-content:space-between;align-items:center;font-size:.68rem}
+.dom-atv-rounds{color:#bc8cff;font-family:'Share Tech Mono',monospace;font-size:.78rem;font-weight:700}
+.dom-atv-pe{color:var(--muted)}
+.dom-atv-expired{border-color:rgba(255,80,80,.6)!important;background:linear-gradient(135deg,rgba(255,80,80,.12),rgba(255,80,80,.04))!important;animation:none!important}
 /* Filter btn active glow */
 .filter-btn.active,.cat-btn.active,.brow-cat-tab.active{
   box-shadow:0 0 8px rgba(0,207,255,.25);
@@ -732,6 +921,174 @@ body::before{
 /* ─── DADOS GUARDADOS NA COMBATE PAGE ─── */
 .combat-saved-dice-section{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:7px 10px}
 .combat-saved-dice-hdr{font-size:.63rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+
+/* ═══════════════════════════════════════════════
+   DESIGN POLISH — v2
+   ═══════════════════════════════════════════════ */
+
+/* ─── FIX: attr-pip CSS specificity conflict ─── */
+/* The generic .attr-pip is used by skills table for attribute badges.
+   Override for the actual pip bars inside .attr-col-bar */
+.attr-col-bar>.attr-pip{
+  flex:1;height:8px;border-radius:2px;
+  background:var(--card2);border:1px solid rgba(255,255,255,.05);
+  transition:background .22s,box-shadow .22s;
+  display:block;padding:0;min-width:unset;
+  font-family:inherit;font-size:inherit;letter-spacing:normal;text-align:initial;
+}
+
+/* ─── INVENTORY HEADER (previously unstyled) ─── */
+.inv-header-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:9px 10px;display:flex;flex-direction:column;gap:6px;
+}
+.inv-header-row{display:flex;gap:5px}
+.inv-stat{
+  flex:1;display:flex;flex-direction:column;gap:2px;
+  background:var(--card2);border:1px solid var(--border2);border-radius:var(--sm);padding:5px 8px;
+}
+.inv-stat-lbl{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;line-height:1.3}
+.inv-stat-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.95rem;color:var(--accent)}
+.inv-stat-inp{
+  background:transparent;border:none;border-bottom:1px dotted var(--dim);
+  color:var(--accent);width:42px;text-align:center;outline:none;
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.95rem;
+}
+.inv-grid-row{display:flex;align-items:center;gap:6px}
+.inv-grid-lbl{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;min-width:88px;flex-shrink:0}
+.inv-grid-cells{display:flex;gap:3px;flex:1}
+.inv-cell{
+  flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;
+  background:var(--card2);border:1px solid var(--border);border-radius:var(--sm);padding:3px 5px;
+}
+.inv-cell-lbl{font-size:.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;line-height:1.3}
+.inv-cell-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.87rem;color:var(--text)}
+.inv-carga-row{display:flex;align-items:center;gap:5px;padding-top:4px;border-top:1px solid var(--border)}
+.inv-carga-lbl{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-right:4px}
+.inv-carga-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.9rem;color:var(--accent)}
+.inv-carga-div{color:var(--muted);font-size:.82rem}
+
+/* ─── C.R.I.S. BRAND pulse glow ─── */
+@keyframes crisPulse{
+  0%,100%{text-shadow:0 0 12px rgba(0,207,255,.7),0 0 28px rgba(0,207,255,.3)}
+  50%    {text-shadow:0 0 22px rgba(0,207,255,1),0 0 48px rgba(0,207,255,.5),0 0 80px rgba(0,207,255,.15)}
+}
+.brand{animation:crisPulse 3.8s ease-in-out infinite}
+
+/* ─── NEX PROGRESS BAR shimmer ─── */
+.nex-prog-bar{position:relative;overflow:hidden}
+.nex-prog-bar::after{
+  content:'';position:absolute;top:0;left:-120%;width:55%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  animation:shimmerNex 2.8s ease-in-out infinite;
+}
+@keyframes shimmerNex{0%{left:-120%}100%{left:160%}}
+
+/* ─── CARD hover lift ─── */
+.item-card{transition:border-color .18s,box-shadow .18s,transform .12s}
+.item-card:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 18px rgba(0,0,0,.6),0 0 12px rgba(0,207,255,.08);
+}
+.armor-card{transition:border-color .18s,box-shadow .18s,transform .12s}
+.armor-card:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,0,0,.6)}
+
+/* ─── RITUAL/ABILITY cards: element-specific border colors ─── */
+.item-card[data-elem="Sangue"]       {border-left:3px solid rgba(248,113,113,.7)}
+.item-card[data-elem="Morte"]        {border-left:3px solid rgba(148,163,184,.55)}
+.item-card[data-elem="Conhecimento"] {border-left:3px solid rgba(96,165,250,.7)}
+.item-card[data-elem="Energia"]      {border-left:3px solid rgba(251,191,36,.7)}
+.item-card[data-elem="Medo"]         {border-left:3px solid rgba(192,132,252,.7)}
+
+/* ─── MODAL polish ─── */
+.modal{
+  box-shadow:0 20px 70px rgba(0,0,0,.99),
+    0 0 0 1px rgba(0,207,255,.1),
+    0 0 40px rgba(0,207,255,.06);
+}
+.modal-hdr{
+  background:linear-gradient(135deg,var(--card2) 0%,var(--card) 100%);
+  border-bottom:1px solid rgba(0,207,255,.22);
+}
+.modal-hdr h3{
+  color:var(--accent);
+  text-shadow:0 0 10px rgba(0,207,255,.4);
+  font-size:1.05rem;letter-spacing:.5px;
+}
+.modal-ftr{border-top:1px solid var(--border2)}
+.browser-hdr{
+  background:linear-gradient(135deg,var(--card2) 0%,var(--panel) 100%);
+  border-bottom:1px solid rgba(0,207,255,.22);
+}
+.browser-hdr h3{color:var(--accent);text-shadow:0 0 8px rgba(0,207,255,.4)}
+
+/* ─── PANE HEADERS ─── */
+.pane-hdr{
+  border-bottom:1px solid rgba(0,207,255,.1);
+  padding-bottom:6px;margin-bottom:4px;
+}
+
+/* ─── RPANEL TABS — subtle underline animation ─── */
+.rpanel-tab{position:relative;font-size:.62rem;padding:9px 3px}
+.rpanel-tab::after{
+  content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:0;height:2px;background:var(--accent);transition:width .22s;
+}
+.rpanel-tab.active::after{width:72%}
+.rpanel-tab:hover{background:rgba(0,207,255,.04)}
+
+/* ─── CAT BUTTONS active glow ─── */
+.cat-btn:hover{color:var(--text2);border-color:var(--border2)}
+.cat-btn.active{box-shadow:0 0 9px rgba(0,207,255,.2)}
+.filter-btn.active{box-shadow:0 0 9px rgba(0,207,255,.2)}
+.brow-cat-tab.active{box-shadow:0 0 9px rgba(0,207,255,.2)}
+
+/* ─── DICE BUTTONS ─── */
+.dice-die{font-weight:700;font-size:.74rem}
+.btn-ghost.dice-die:hover{color:var(--accent);border-color:var(--accbdr);box-shadow:0 0 8px rgba(0,207,255,.2)}
+.btn-accent.dice-die:hover{box-shadow:0 0 14px rgba(0,207,255,.5)}
+
+/* ─── RESOURCE BARS: slightly bigger track ─── */
+.res-track{height:11px}
+.res-val{font-size:.97rem}
+
+/* ─── ORIGIN BOX left accent ─── */
+.origin-box{
+  border-left:3px solid rgba(0,207,255,.55);
+  background:linear-gradient(135deg,rgba(0,207,255,.03) 0%,var(--card) 100%);
+}
+
+/* ─── TOAST backdrop blur ─── */
+.toast{background:rgba(8,8,26,.97);backdrop-filter:blur(8px)}
+
+/* ─── ROLL POPUP backdrop blur + stronger border ─── */
+.roll-popup{
+  background:rgba(4,4,14,.97);backdrop-filter:blur(14px);
+  border:1px solid rgba(0,207,255,.6);
+  box-shadow:0 8px 40px rgba(0,0,0,.98),0 0 24px rgba(0,207,255,.3);
+}
+
+/* ─── COMBAT PANEL accent ─── */
+.combat-panel{
+  border-left:3px solid rgba(20,184,166,.45);
+  background:linear-gradient(135deg,rgba(20,184,166,.025) 0%,var(--card) 100%);
+}
+
+/* ─── FULL PAGE H2 gradient text ─── */
+#page-grimorio .flex-row:first-child h2,
+#page-habilidades .flex-row:first-child h2,
+#page-itens .flex-row:first-child h2,
+#page-combate .flex-row:first-child h2{
+  font-size:1.25rem;letter-spacing:.4px;
+  background:linear-gradient(95deg,var(--text) 30%,var(--accent) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+/* ─── ABILITY TYPE TAG glow ─── */
+.item-tags .tag[style*="color"]{
+  box-shadow:0 0 5px color-mix(in srgb, currentColor 40%, transparent);
+}
 </style>
 </head>
 <body>
@@ -743,17 +1100,8 @@ body::before{
   <button class="main-tab active" onclick="switchPage('ficha',this)">
     <span class="mi material-icons" style="font-size:.9rem">fingerprint</span>FICHA
   </button>
-  <button class="main-tab" onclick="switchPage('grimorio',this)">
-    <span class="mi material-icons" style="font-size:.9rem">menu_book</span>GRIMÓRIO
-  </button>
-  <button class="main-tab" onclick="switchPage('habilidades',this)">
-    <span class="mi material-icons" style="font-size:.9rem">biotech</span>HABILIDADES
-  </button>
-  <button class="main-tab" onclick="switchPage('itens',this)">
-    <span class="mi material-icons" style="font-size:.9rem">inventory_2</span>ITENS
-  </button>
-  <button class="main-tab" onclick="switchPage('combate',this)">
-    <span class="mi material-icons" style="font-size:.9rem">gps_fixed</span>COMBATE
+  <button class="main-tab" onclick="switchPage('exportar',this)">
+    <span class="mi material-icons" style="font-size:.9rem">download</span>EXPORTAR C·R·I·S
   </button>
   <div class="main-tab-actions">
     <button class="btn btn-sm" onclick="exportChar()">⬇ Exportar</button>
@@ -785,60 +1133,75 @@ body::before{
       <input type="file" id="portrait-file" accept="image/*" style="display:none" onchange="onPortraitFile(this)">
     </div>
 
-    <!-- Attribute Pentagon -->
+    <!-- Attributes HUD -->
     <div class="attrs-card">
-      <div class="attrs-container">
-        <canvas id="penta-canvas" width="196" height="196"></canvas>
-        <div class="attr-wrap attr-wrap-agi">
-          <div class="attr-ring" id="ring-agi" style="border-color:var(--agi)">
-            <span class="attr-num" id="val-agi" style="color:var(--agi)">1</span>
-            <div class="attr-btns">
-              <button class="attr-btn" onclick="changeAttr('agi',-1)">−</button>
-              <button class="attr-btn" onclick="changeAttr('agi',1)">+</button>
-            </div>
+      <div class="attrs-list">
+
+        <div class="attr-row attr-row-agi">
+          <div class="attr-col-lbl">
+            <span class="attr-abbr" style="color:var(--agi)">AGI</span>
+            <span class="attr-full">Agilidade</span>
           </div>
-          <span class="attr-lbl" style="color:var(--agi)">AGILIDADE<br>AGI</span>
-        </div>
-        <div class="attr-wrap attr-wrap-str">
-          <div class="attr-ring" id="ring-str" style="border-color:var(--str)">
-            <span class="attr-num" id="val-str" style="color:var(--str)">1</span>
-            <div class="attr-btns">
-              <button class="attr-btn" onclick="changeAttr('str',-1)">−</button>
-              <button class="attr-btn" onclick="changeAttr('str',1)">+</button>
-            </div>
+          <div class="attr-col-bar" id="pips-agi"></div>
+          <div class="attr-col-ctrl">
+            <button class="attr-btn-sm" onclick="changeAttr('agi',-1)">−</button>
+            <span class="attr-val" id="val-agi" style="color:var(--agi)">1</span>
+            <button class="attr-btn-sm" onclick="changeAttr('agi',1)">+</button>
           </div>
-          <span class="attr-lbl" style="color:var(--str)">FORÇA<br>FOR</span>
         </div>
-        <div class="attr-wrap attr-wrap-int">
-          <div class="attr-ring" id="ring-int" style="border-color:var(--int)">
-            <span class="attr-num" id="val-int" style="color:var(--int)">1</span>
-            <div class="attr-btns">
-              <button class="attr-btn" onclick="changeAttr('int',-1)">−</button>
-              <button class="attr-btn" onclick="changeAttr('int',1)">+</button>
-            </div>
+
+        <div class="attr-row attr-row-str">
+          <div class="attr-col-lbl">
+            <span class="attr-abbr" style="color:var(--str)">FOR</span>
+            <span class="attr-full">Força</span>
           </div>
-          <span class="attr-lbl" style="color:var(--int)">INTELECTO<br>INT</span>
-        </div>
-        <div class="attr-wrap attr-wrap-pre">
-          <div class="attr-ring" id="ring-pre" style="border-color:var(--pre)">
-            <span class="attr-num" id="val-pre" style="color:var(--pre)">1</span>
-            <div class="attr-btns">
-              <button class="attr-btn" onclick="changeAttr('pre',-1)">−</button>
-              <button class="attr-btn" onclick="changeAttr('pre',1)">+</button>
-            </div>
+          <div class="attr-col-bar" id="pips-str"></div>
+          <div class="attr-col-ctrl">
+            <button class="attr-btn-sm" onclick="changeAttr('str',-1)">−</button>
+            <span class="attr-val" id="val-str" style="color:var(--str)">1</span>
+            <button class="attr-btn-sm" onclick="changeAttr('str',1)">+</button>
           </div>
-          <span class="attr-lbl" style="color:var(--pre)">PRESENÇA<br>PRE</span>
         </div>
-        <div class="attr-wrap attr-wrap-vig">
-          <div class="attr-ring" id="ring-vig" style="border-color:var(--vig)">
-            <span class="attr-num" id="val-vig" style="color:var(--vig)">1</span>
-            <div class="attr-btns">
-              <button class="attr-btn" onclick="changeAttr('vig',-1)">−</button>
-              <button class="attr-btn" onclick="changeAttr('vig',1)">+</button>
-            </div>
+
+        <div class="attr-row attr-row-int">
+          <div class="attr-col-lbl">
+            <span class="attr-abbr" style="color:var(--int)">INT</span>
+            <span class="attr-full">Intelecto</span>
           </div>
-          <span class="attr-lbl" style="color:var(--vig)">VIGOR<br>VIG</span>
+          <div class="attr-col-bar" id="pips-int"></div>
+          <div class="attr-col-ctrl">
+            <button class="attr-btn-sm" onclick="changeAttr('int',-1)">−</button>
+            <span class="attr-val" id="val-int" style="color:var(--int)">1</span>
+            <button class="attr-btn-sm" onclick="changeAttr('int',1)">+</button>
+          </div>
         </div>
+
+        <div class="attr-row attr-row-pre">
+          <div class="attr-col-lbl">
+            <span class="attr-abbr" style="color:var(--pre)">PRE</span>
+            <span class="attr-full">Presença</span>
+          </div>
+          <div class="attr-col-bar" id="pips-pre"></div>
+          <div class="attr-col-ctrl">
+            <button class="attr-btn-sm" onclick="changeAttr('pre',-1)">−</button>
+            <span class="attr-val" id="val-pre" style="color:var(--pre)">1</span>
+            <button class="attr-btn-sm" onclick="changeAttr('pre',1)">+</button>
+          </div>
+        </div>
+
+        <div class="attr-row attr-row-vig">
+          <div class="attr-col-lbl">
+            <span class="attr-abbr" style="color:var(--vig)">VIG</span>
+            <span class="attr-full">Vigor</span>
+          </div>
+          <div class="attr-col-bar" id="pips-vig"></div>
+          <div class="attr-col-ctrl">
+            <button class="attr-btn-sm" onclick="changeAttr('vig',-1)">−</button>
+            <span class="attr-val" id="val-vig" style="color:var(--vig)">1</span>
+            <button class="attr-btn-sm" onclick="changeAttr('vig',1)">+</button>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -945,10 +1308,12 @@ body::before{
       </div>
     </div>
 
-    <!-- Proteção / Resistências -->
+    <!-- Proteção dinâmica (armaduras equipadas) -->
     <div class="mini-card">
-      <span class="mini-lbl">Proteção</span>
-      <input type="text" class="mini-inp" id="protection-input" placeholder="Prot. Leve, +2 Def..." onchange="updateStats()">
+      <span class="mini-lbl">Proteção ativa</span>
+      <div class="prot-slots" id="protection-display">
+        <span style="color:var(--muted);font-size:.7rem">Nenhuma armadura equipada</span>
+      </div>
     </div>
     <div class="mini-card">
       <span class="mini-lbl">Resistências</span>
@@ -959,6 +1324,7 @@ body::before{
       <div class="prof-tags" id="prof-tags"></div>
     </div>
   </div><!-- /col-left -->
+  <div class="col-resizer" id="resizer-left" title="Arrastar para redimensionar"></div>
 
   <!-- CENTER -->
   <div class="col-center">
@@ -989,37 +1355,39 @@ body::before{
     <!-- Class Color Banner (C.R.I.S. style) -->
     <div class="class-banner" id="class-banner"></div>
 
-    <!-- Skills -->
+    <!-- NEX Progression Summary -->
+    <div id="nex-progress-card" class="nex-progress-card"></div>
+
+    <!-- Skills section (tabela inline) -->
     <div class="skills-section">
       <div class="skills-hdr">
-        <h2>Perícias</h2>
-        <span class="trained-badge">Treinadas: <span id="trained-count">0 / 0</span></span>
+        <h2>📋 Perícias</h2>
+        <span class="trained-badge" title="Treinadas / Esperado">Trein.: <span id="trained-count">0 / 0</span></span>
       </div>
-      <div class="skills-search-wrap">
-        <input type="text" id="skills-search" class="skills-search-inp" placeholder="🔍 Filtrar perícias..." oninput="filterSkillsTable()">
-      </div>
+      <input type="text" id="skills-search" class="skills-search-inp" placeholder="🔍 Filtrar perícias..." oninput="filterSkillsTable()">
       <table class="skills-table">
         <thead>
           <tr>
-            <th>Perícia <span style="font-size:.55rem;opacity:.5">(clique p/ rolar)</span></th>
-            <th>Atr</th>
+            <th>Perícia</th>
+            <th class="tc">Atr</th>
             <th class="tc">Dados</th>
-            <th style="width:108px">Treino</th>
-            <th class="tc">Bôn</th>
-            <th class="tc">Outros</th>
+            <th style="min-width:110px">Treino</th>
+            <th class="tc">Bônus</th>
+            <th class="tc">Extra</th>
             <th class="tc">Total</th>
             <th class="tc">🎲</th>
           </tr>
         </thead>
         <tbody id="skills-body"></tbody>
       </table>
-      <div class="skills-legend">♦ Penalidade de carga &nbsp;|&nbsp; ★ Somente treinada &nbsp;|&nbsp; <span class="text-accent">Nome laranja</span> = Perícia de Origem</div>
+      <div class="skills-legend"><span class="mark-trained">★</span> Só treinado &nbsp;|&nbsp; <span class="mark-carga">♦</span> Penalidade de carga &nbsp;|&nbsp; <span style="color:var(--accent)">Ciano</span> = Péricia de origem</div>
     </div>
 
     <!-- Origin box -->
     <div class="origin-box" id="origin-info-box"></div>
 
   </div><!-- /col-center -->
+  <div class="col-resizer" id="resizer-right" title="Arrastar para redimensionar"></div>
 
   <!-- RIGHT -->
   <div class="col-right">
@@ -1029,7 +1397,7 @@ body::before{
       <button class="rpanel-tab" onclick="switchRTab('rituais',this)">Rituais</button>
       <button class="rpanel-tab" onclick="switchRTab('inventario',this)">Inventário</button>
       <button class="rpanel-tab" onclick="switchRTab('descricao',this)">Descrição</button>
-      <button class="rpanel-tab" onclick="switchRTab('dados',this)">Dados 🎲</button>
+      <button class="rpanel-tab" onclick="switchRTab('chat',this)">🔮 Oráculo</button>
     </div>
 
     <!-- Combate pane -->
@@ -1074,20 +1442,55 @@ body::before{
         <h3>Ataques</h3>
         <button class="btn btn-sm btn-accent" onclick="openAttackModal()">+ Adicionar</button>
       </div>
+      <!-- Widget de Domínio Ativo -->
+      <div class="dom-atv-widget" id="dom-atv-widget">
+        <div class="dom-atv-header">
+          <span style="font-size:.85rem">🌀</span>
+          <span class="dom-atv-name" id="dom-atv-name">—</span>
+          <button class="ic-btn danger" onclick="desativarDominio()" title="Desativar expansão">⏹</button>
+        </div>
+        <div class="dom-atv-bar-wrap"><div class="dom-atv-bar" id="dom-atv-bar"></div></div>
+        <div class="dom-atv-info">
+          <span class="dom-atv-rounds" id="dom-atv-rounds">— rodadas</span>
+          <span class="dom-atv-pe" id="dom-atv-pe"></span>
+        </div>
+      </div>
       <div id="attacks-list"></div>
+      <!-- ─── Dados Guardados + Histórico ─── -->
+      <div class="hist-hdr" style="margin-top:10px">
+        <span style="font-size:.67rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)">💾 DADOS GUARDADOS</span>
+        <button class="btn btn-xs btn-ghost" onclick="clearSavedDice()">Limpar</button>
+      </div>
+      <div id="saved-dice-list" class="saved-dice-grid">
+        <span style="font-size:.65rem;color:var(--muted)">Nenhum dado salvo.</span>
+      </div>
+      <div class="save-dice-form">
+        <input type="text" id="save-dice-name" class="save-dice-inp" placeholder="Nome (ex: Dano Espada)" style="flex:1;min-width:80px">
+        <input type="text" id="save-dice-expr" class="save-dice-inp" placeholder="Expr. (2d6+3)" style="width:80px" onkeydown="if(event.key==='Enter')saveDicePreset()">
+        <button class="btn btn-xs btn-accent" onclick="saveDicePreset()" title="Salvar preset">💾</button>
+      </div>
+      <div class="hist-hdr" style="margin-top:12px">
+        <span style="font-size:.67rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)">📜 HISTÓRICO</span>
+        <button class="btn btn-xs btn-ghost" onclick="clearHistory()">Limpar</button>
+      </div>
+      <div id="roll-history-list" class="hist-list">
+        <div class="empty-state" style="padding:8px"><span>📜</span><p>Nenhuma rolagem ainda.</p></div>
+      </div>
     </div>
 
     <!-- Habilidades pane -->
     <div class="rpanel-pane" id="tab-habilidades">
       <div class="cat-bar">
-        <button class="cat-btn active" onclick="switchAbilityCat('classe',this)">Habilidades de Classe</button>
-        <button class="cat-btn" onclick="switchAbilityCat('tecnica',this)">Técnicas Inatas</button>
-        <button class="cat-btn" onclick="switchAbilityCat('dominio',this)">Expansão de Domínio</button>
+        <button class="cat-btn active" onclick="switchAbilityCat('all',this)">Todas</button>
+        <button class="cat-btn" onclick="switchAbilityCat('classe',this)">⚡ Classe</button>
+        <button class="cat-btn" onclick="switchAbilityCat('tecnica',this)">🔮 Inata</button>
+        <button class="cat-btn" onclick="switchAbilityCat('dominio',this)">🌀 Domínio</button>
       </div>
       <div class="pane-hdr">
-        <h3 id="ability-cat-title">Habilidades de Classe</h3>
+        <h3>Habilidades & Poderes</h3>
         <div style="display:flex;gap:4px">
-          <button class="btn btn-sm btn-ghost" onclick="openCustomAbilityModal()">+ Personalizada</button>
+          <button class="btn btn-sm btn-ghost" onclick="openNexTableModal()" title="Progressão NEX">📊</button>
+          <button class="btn btn-sm btn-ghost" onclick="openCustomAbilityModal()">+ Custom</button>
           <button class="btn btn-sm btn-accent" onclick="openAbilityBrowserModal()">+ Do Sistema</button>
         </div>
       </div>
@@ -1129,12 +1532,49 @@ body::before{
 
     <!-- Inventário pane -->
     <div class="rpanel-pane" id="tab-inventario">
-      <div class="patente-card">
-        <div class="patente-row">
-          <span>Patente: <span class="patente-rank" id="patente-name">Recruta</span></span>
-          <span style="font-size:.7rem;color:var(--muted)">Prestígio: <input type="number" class="prestgio-inp" id="prestigio-input" value="0" min="0" onchange="updatePatente()"></span>
+      <!-- Inventory header: Prestígio / Patente / Limites / Carga -->
+      <div class="inv-header-card">
+        <div class="inv-header-row">
+          <div class="inv-stat">
+            <span class="inv-stat-lbl">Prestígio</span>
+            <input type="number" class="inv-stat-inp" id="prestigio-input" value="0" min="0" onchange="updatePatente()">
+          </div>
+          <div class="inv-stat" style="flex:2">
+            <span class="inv-stat-lbl">Patente</span>
+            <span class="inv-stat-val" id="patente-name">Recruta</span>
+          </div>
+          <div class="inv-stat">
+            <span class="inv-stat-lbl">Crédito</span>
+            <span class="inv-stat-val" style="color:var(--text2)" id="patente-credito">Baixo</span>
+          </div>
         </div>
-        <div class="patente-sub">Crédito: <strong id="patente-credito">Baixo</strong> &nbsp;|&nbsp; <span id="patente-limites">Cat I: 2</span></div>
+        <div class="inv-grid-row">
+          <span class="inv-grid-lbl">Limite de Itens</span>
+          <div class="inv-grid-cells">
+            <div class="inv-cell"><span class="inv-cell-lbl">Cat I</span><span class="inv-cell-val" id="lim-cat1">2</span></div>
+            <div class="inv-cell"><span class="inv-cell-lbl">Cat II</span><span class="inv-cell-val" id="lim-cat2">0</span></div>
+            <div class="inv-cell"><span class="inv-cell-lbl">Cat III</span><span class="inv-cell-val" id="lim-cat3">0</span></div>
+            <div class="inv-cell"><span class="inv-cell-lbl">Cat IV</span><span class="inv-cell-val" id="lim-cat4">0</span></div>
+          </div>
+        </div>
+        <div class="inv-grid-row">
+          <span class="inv-grid-lbl">No Inventário</span>
+          <div class="inv-grid-cells">
+            <div class="inv-cell"><span class="inv-cell-lbl">Cat I</span><span class="inv-cell-val" id="cnt-cat1">0</span></div>
+            <div class="inv-cell"><span class="inv-cell-lbl">Cat II</span><span class="inv-cell-val" id="cnt-cat2">0</span></div>
+            <div class="inv-cell"><span class="inv-cell-lbl">Cat III</span><span class="inv-cell-val" id="cnt-cat3">0</span></div>
+            <div class="inv-cell"><span class="inv-cell-lbl">Cat IV</span><span class="inv-cell-val" id="cnt-cat4">0</span></div>
+          </div>
+        </div>
+        <div class="inv-carga-row">
+          <span class="inv-carga-lbl">Carga</span>
+          <span class="inv-carga-val" id="carga-usada-val">0</span>
+          <span class="inv-carga-div">/</span>
+          <span class="inv-carga-val" id="carga-max-val">8</span>
+          <span style="color:var(--muted);font-size:.55rem;margin-left:2px">espaços (Cat I+)</span>
+        </div>
+        <!-- Hidden for backward compat / page sync -->
+        <span id="patente-limites" style="display:none">Cat I: 2</span>
       </div>
       <div class="pane-hdr" style="margin-top:2px">
         <h3>Itens</h3>
@@ -1170,41 +1610,18 @@ body::before{
       </div>
     </div>
 
-    <!-- Dados pane (Arquivista style) -->
-    <div class="rpanel-pane" id="tab-dados">
-      <div class="pane-hdr"><h3>Rolagem Rápida</h3></div>
-      <div class="dice-bar" style="flex-wrap:wrap">
-        <span class="dice-bar-lbl">Dado:</span>
-        <button class="btn btn-xs btn-ghost dice-die" onclick="quickRoll(4)">d4</button>
-        <button class="btn btn-xs btn-ghost dice-die" onclick="quickRoll(6)">d6</button>
-        <button class="btn btn-xs btn-ghost dice-die" onclick="quickRoll(8)">d8</button>
-        <button class="btn btn-xs btn-ghost dice-die" onclick="quickRoll(10)">d10</button>
-        <button class="btn btn-xs btn-ghost dice-die" onclick="quickRoll(12)">d12</button>
-        <button class="btn btn-xs btn-accent dice-die" onclick="quickRoll(20)">d20</button>
+    <!-- Chat pane (Oráculo) -->
+    <div class="rpanel-pane" id="tab-chat">
+      <div class="chat-hdr">
+        <span class="chat-hdr-title">🔮 Oráculo — Assistente OP</span>
+        <button onclick="clearChat()" class="btn btn-xs btn-ghost">Limpar</button>
       </div>
-      <div class="flex-row" style="margin-top:6px;gap:5px">
-        <input type="text" id="custom-dice2" class="dice-expr-inp" placeholder="ex: 2d6+3" style="flex:1;width:auto" onkeydown="if(event.key==='Enter')quickRollExpr2()">
-        <button class="btn btn-sm btn-accent" onclick="quickRollExpr2()">🎲 Rolar</button>
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-bubble bot">🔮 <strong>Oráculo — Mestre de Ordem Paranormal</strong><br><br>Estou aqui para ajudar com as regras do sistema. Pergunte sobre:<br>• <strong>Combate</strong> — ações, iniciativa, manobras, condições<br>• <strong>Rituais</strong> — elementos, círculos, custo em PE, aprimoramentos<br>• <strong>Armas &amp; Equipamentos</strong> — patentes, empunhaduras, maldições<br>• <strong>Ameaças</strong> — criaturas, VD, Presença Perturbadora<br>• <strong>Criação de conteúdo</strong> — como criar rituais, armas e inimigos balanceados<br><br>Posso também <strong>alterar sua ficha</strong> se você pedir (ex: <em>"defina minha AGI para 3"</em>).<br><br>⚙️ <strong>Para respostas conversacionais completas:</strong> instale o <a href="https://ollama.com" target="_blank" style="color:var(--accent)">Ollama</a> e rode <code>ollama pull llama3</code>, depois reinicie o servidor.<br><em>Sem o Ollama, uso a knowledge base local (respostas diretas das regras).</em><br><br><em>Digite sua pergunta e pressione Enter.</em></div>
       </div>
-      <!-- DADOS GUARDADOS (Arquivista style) -->
-      <div class="hist-hdr" style="margin-top:10px">
-        <span style="font-size:.67rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)">💾 DADOS GUARDADOS</span>
-        <button class="btn btn-xs btn-ghost" onclick="clearSavedDice()">Limpar</button>
-      </div>
-      <div id="saved-dice-list" class="saved-dice-grid">
-        <span style="font-size:.65rem;color:var(--muted)">Nenhum dado salvo.</span>
-      </div>
-      <div class="save-dice-form">
-        <input type="text" id="save-dice-name" class="save-dice-inp" placeholder="Nome (ex: Dano Espada)" style="flex:1;min-width:80px">
-        <input type="text" id="save-dice-expr" class="save-dice-inp" placeholder="Expr. (2d6+3)" style="width:80px" onkeydown="if(event.key==='Enter')saveDicePreset()">
-        <button class="btn btn-xs btn-accent" onclick="saveDicePreset()" title="Salvar preset">💾</button>
-      </div>
-      <div class="hist-hdr" style="margin-top:12px">
-        <span style="font-size:.67rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)">📜 HISTÓRICO</span>
-        <button class="btn btn-xs btn-ghost" onclick="clearHistory()">Limpar</button>
-      </div>
-      <div id="roll-history-list" class="hist-list">
-        <div class="empty-state" style="padding:8px"><span>📜</span><p>Nenhuma rolagem ainda.</p></div>
+      <div class="chat-input-area">
+        <textarea id="chat-input" class="chat-inp" placeholder="Ex: Qual classe combina melhor com FOR alta? (Enter para enviar)" rows="2"></textarea>
+        <button class="btn btn-sm btn-accent chat-send-btn" onclick="sendChatMessage()" id="chat-send-btn">➤</button>
       </div>
     </div>
   </div><!-- /col-right -->
@@ -1237,18 +1654,20 @@ body::before{
 <!-- ═══ PAGE: HABILIDADES ═══ -->
 <div class="page" id="page-habilidades">
   <div class="flex-row" style="justify-content:space-between;align-items:center">
-    <h2>✨ Habilidades</h2>
+    <h2>✨ Habilidades & Poderes</h2>
     <div style="display:flex;gap:6px">
-      <button class="btn" onclick="openCustomAbilityModal()">+ Personalizada</button>
+      <button class="btn btn-sm" onclick="openNexTableModal()" title="Progressão NEX">📊 NEX</button>
+      <button class="btn" onclick="openCustomAbilityModal()">+ Custom</button>
       <button class="btn btn-accent" onclick="openAbilityBrowserModal()">+ Do Sistema</button>
     </div>
   </div>
   <div class="flex-row" style="flex-wrap:wrap;gap:5px">
     <input type="text" id="hab-search" placeholder="🔍 Buscar habilidade..." oninput="filterHabilidadesPage()"
       style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:4px 10px;border-radius:var(--sm);font-size:.77rem;outline:none;flex:1;min-width:140px">
-    <button class="cat-btn active" data-page-cat="classe" onclick="switchPageCat(this)">Habilidades de Classe</button>
-    <button class="cat-btn" data-page-cat="tecnica" onclick="switchPageCat(this)">Técnicas Inatas</button>
-    <button class="cat-btn" data-page-cat="dominio" onclick="switchPageCat(this)">Expansão de Domínio</button>
+    <button class="cat-btn active" data-page-cat="all" onclick="switchPageCat(this)">Todas</button>
+    <button class="cat-btn" data-page-cat="classe" onclick="switchPageCat(this)">⚡ Classe</button>
+    <button class="cat-btn" data-page-cat="tecnica" onclick="switchPageCat(this)">🔮 Inata</button>
+    <button class="cat-btn" data-page-cat="dominio" onclick="switchPageCat(this)">🌀 Domínio</button>
   </div>
   <div class="grimoire-grid" id="page-abilities-list"></div>
 </div>
@@ -1259,8 +1678,21 @@ body::before{
     <h2>📦 Inventário</h2>
     <button class="btn btn-accent" onclick="openItemModal()">+ Adicionar Item</button>
   </div>
-  <div class="patch-card" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:8px 12px">
-    <span>Patente: <strong class="text-accent" id="patente-name2">Recruta</strong> &nbsp;|&nbsp; Crédito: <strong id="patente-credito2">Baixo</strong> &nbsp;|&nbsp; <span id="patente-limites2">Cat I: 2</span></span>
+  <div class="patente-card">
+    <div class="patente-row">
+      <div style="display:flex;flex-direction:column;gap:1px">
+        <span class="patente-sub" style="font-size:.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Patente</span>
+        <span class="patente-rank" id="patente-name2">Recruta</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1px;align-items:center">
+        <span class="patente-sub" style="font-size:.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Crédito</span>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:.82rem;color:var(--text2)" id="patente-credito2">Baixo</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1px;align-items:flex-end">
+        <span class="patente-sub" style="font-size:.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Limites</span>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:.75rem;color:var(--text2)" id="patente-limites2">Cat I: 2</span>
+      </div>
+    </div>
   </div>
   <div class="grimoire-grid" id="page-items-list"></div>
 </div>
@@ -1331,6 +1763,21 @@ body::before{
   <div class="grimoire-grid" id="page-attacks-list"></div>
 </div>
 
+<!-- ═══ PAGE: EXPORTAR C.R.I.S. ═══ -->
+<div class="page" id="page-exportar">
+  <div class="flex-row" style="justify-content:space-between;align-items:center">
+    <h2>💾 Exportar Ficha — C·R·I·S</h2>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-sm btn-ghost" onclick="copyExportJson()" title="Copiar dados brutos como JSON">{ } JSON</button>
+      <button class="btn btn-sm btn-ghost" onclick="printExport()">🖨️ Imprimir</button>
+    </div>
+  </div>
+  <div id="export-sheet"></div>
+  <div style="margin-top:6px;text-align:center">
+    <button class="btn btn-accent" style="padding:10px 28px;font-size:.85rem;letter-spacing:.8px;font-family:'Rajdhani',sans-serif;font-weight:700" onclick="openWizard()">🔮 REMONTAR NO C·R·I·S</button>
+  </div>
+</div>
+
 </div><!-- /wrapper -->
 
 <!-- ═══ MODAL ═══ -->
@@ -1361,6 +1808,23 @@ body::before{
   </div>
 </div>
 
+<!-- Wizard C.R.I.S. -->
+<div id="wiz-overlay" onclick="_wizClickOut(event)">
+  <div class="wiz-box" id="wiz-box">
+    <div class="wiz-hdr">
+      <h2>🔮 Remontar Ficha — C·R·I·S</h2>
+      <button class="btn btn-sm btn-ghost" onclick="closeWizard()">✕</button>
+    </div>
+    <div class="wiz-steps" id="wiz-steps"></div>
+    <div class="wiz-body" id="wiz-body"></div>
+    <div class="wiz-ftr">
+      <button class="btn btn-sm btn-ghost" id="wiz-prev-btn" onclick="wizNav(-1)">← Anterior</button>
+      <span class="wiz-progress" id="wiz-progress"></span>
+      <button class="btn btn-sm btn-accent" id="wiz-next-btn" onclick="wizNav(1)">Próximo →</button>
+    </div>
+  </div>
+</div>
+
 <!-- Roll popup (Arquivista style) -->
 <div class="roll-popup" id="roll-popup">
   <span class="rp-label" id="rp-label"></span>
@@ -1385,9 +1849,10 @@ function switchPage(id, btn) {
   if (btn) btn.classList.add('active');
   // Sync full page lists when switching
   if (id === 'grimorio')    syncFullPageRituals();
-  if (id === 'habilidades') syncFullPageAbilities('classe');
+  if (id === 'habilidades') syncFullPageAbilities('all');
   if (id === 'itens')       syncFullPageItems();
   if (id === 'combate')     syncFullPageCombat();
+  if (id === 'exportar')    renderExportSheet();
 }
 
 // ─── Right-panel tab switcher (alias to keep ficha.js compat) ───
@@ -1401,11 +1866,12 @@ function switchTab(id, btn) {
 function switchRTab(id, btn) { switchTab(id, btn); }
 
 // ─── Ability cat for page ───
-let _pageCat = 'classe';
+let _pageCat = 'all';
 function switchPageCat(btn) {
   document.querySelectorAll('[data-page-cat]').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   _pageCat = btn.dataset.pageCat;
+  currentAbilityCat = _pageCat; // sync with ficha.js
   syncFullPageAbilities(_pageCat);
 }
 
@@ -1416,7 +1882,11 @@ function changeRound(d) {
   ['round-val','round-val2'].forEach(id => {
     const el = document.getElementById(id); if(el) el.textContent = _round;
   });
+  // desconta rodada do domínio ativo
+  if (d > 0 && typeof dominioTickRound === 'function') dominioTickRound();
 }
+
+// ─── Domínio Ativo — lógica movida para ficha.js ───
 
 // ─── Initiative (simple) ───
 let _initOrder = [];  // [{name, init}]
@@ -1473,12 +1943,28 @@ function syncFullPageRituals() {
 function syncFullPageAbilities(cat) {
   const el = document.getElementById('page-abilities-list');
   if (!el) return;
-  const arr = cat==='tecnica' ? char.techniques : cat==='dominio' ? (char.dominio?[char.dominio]:[]) : char.abilities;
-  if (!arr.length) { el.innerHTML = '<div class="empty-state"><span class="es-icon">✨</span><p>Nenhuma habilidade nesta categoria.</p></div>'; return; }
+  const items = [];
+  if (char.dominio && (cat === 'all' || cat === 'dominio'))
+    items.push({ data: char.dominio, idx: 0, arrName: 'dominio' });
+  if (cat === 'all' || cat === 'tecnica')
+    char.techniques.forEach((t, i) => items.push({ data: t, idx: i, arrName: 'techniques' }));
+  if (cat === 'all' || cat === 'classe')
+    char.abilities.forEach((a, i) => items.push({ data: a, idx: i, arrName: 'abilities' }));
+  if (!items.length) { el.innerHTML = '<div class="empty-state"><span class="es-icon">✨</span><p>Nenhuma habilidade nesta categoria.</p></div>'; return; }
   el.innerHTML = '';
-  arr.forEach((a,i) => {
+  items.forEach(({ data, idx, arrName }) => {
     const div = document.createElement('div');
-    div.innerHTML = buildAbilityCard(a, i, cat==='tecnica'?'techniques':'abilities');
+    if (arrName === 'dominio') {
+      div.innerHTML = `<div class="item-card" style="border-left:3px solid #9b59b6">
+        <div class="item-card-hdr"><span class="item-name">🌀 ${(window.sanitize||String)(data.name)}</span>
+        <div class="item-actions"><button class="ic-btn" onclick="openExpansaoModal()">✏️</button>
+        <button class="ic-btn danger" onclick="char.dominio=null;renderAbilities();syncFullPageAbilities(_pageCat)">🗑️</button></div></div>
+        <div class="item-tags"><span class="tag" style="background:#9b59b622;color:#bc8cff">🌀 Domínio</span>
+        ${data.pe_cost?`<span class="tag tag-pe">${data.pe_cost} PE</span>`:''}</div>
+        <p class="item-notes">${(window.sanitize||String)(data.desc||'')}</p></div>`;
+    } else {
+      div.innerHTML = buildAbilityCard(data, idx, arrName);
+    }
     el.appendChild(div.firstElementChild);
   });
 }
@@ -1516,7 +2002,8 @@ function syncFullPageCombat() {
 function buildRitualCard(r, i) {
   const pe = (window.CIRCLE_PE && CIRCLE_PE[parseInt(r.circulo)||0]) || 1;
   const circ = (window.CIRCLES && CIRCLES[parseInt(r.circulo)||0]) || '1° Círculo';
-  return `<div class="item-card">
+  const elemSafe = (r.elemento||'').replace(/[<>"&]/g,'');
+  return `<div class="item-card" data-elem="${elemSafe}">
     <div class="item-card-hdr"><span class="item-name">🔮 ${(window.sanitize||String)(r.name)}</span>
     <div class="item-actions">
       <button class="ic-btn" onclick="openRitualModal(${i});syncFullPageRituals()">✏️</button>
@@ -1532,15 +2019,26 @@ function buildRitualCard(r, i) {
   </div>`;
 }
 function buildAbilityCard(a, i, arr) {
+  const t = arr === 'techniques' ? 'TecnicaInata' : (a.type || 'Classe');
+  const typeMap = {
+    'TecnicaInata':    { icon:'🔮', label:'Inata',      color:'#f39c12' },
+    'ExpansaoDominio': { icon:'🌀', label:'Domínio',    color:'#9b59b6' },
+    'PoderParanormal': { icon:'👁️',  label:'Paranormal', color:'#00cfff' },
+    'Classe':          { icon:'⚡',  label:'Classe',     color:'#3b82f6' },
+    'Costume':         { icon:'✨',  label:'Custom',     color:'#6b7280' }
+  };
+  const tm = typeMap[t] || typeMap['Classe'];
   return `<div class="item-card">
-    <div class="item-card-hdr"><span class="item-name">✨ ${(window.sanitize||String)(a.name)}</span>
+    <div class="item-card-hdr"><span class="item-name">${tm.icon} ${(window.sanitize||String)(a.name)}</span>
     <div class="item-actions">
       <button class="ic-btn danger" onclick="removeItem('${arr}',${i});syncFullPageAbilities(_pageCat)">🗑️</button>
     </div></div>
     <div class="item-tags">
+      <span class="tag" style="background:${tm.color}22;color:${tm.color}">${tm.icon} ${tm.label}</span>
       ${a.pe>0?`<span class="tag tag-pe">${a.pe} PE</span>`:''}
       ${a.action?`<span class="tag">${(window.sanitize||String)(a.action)}</span>`:''}
       ${a.source?`<span class="tag tag-src">${(window.sanitize||String)(a.source)}</span>`:''}
+      ${a.personagem?`<span class="tag" style="color:#6b7280;font-style:italic">👤 ${(window.sanitize||String)(a.personagem)}</span>`:''}
     </div>
     <p class="item-notes">${(window.sanitize||String)(a.desc||'')}</p>
   </div>`;
@@ -1564,9 +2062,38 @@ function buildAttackCard(a, i) {
 }
 function buildItemCard(it, i) {
   const cats = ['Cat 0','Cat I','Cat II','Cat III','Cat IV'];
+  const armorType = (window.ARMOR_TYPES||[]).find(t => t.id === (it.tipo||''));
+  const isArmor   = armorType && armorType.id !== '';
+  const s = (window.sanitize||String);
+
+  if (isArmor) {
+    const defLabel = it.defBonus > 0 ? `+${it.defBonus} Defesa` : armorType.label;
+    return `<div class="armor-card${it.equipado?' is-equipped':''}">
+      <div class="armor-card-top">
+        <span class="armor-card-icon">${armorType.icon}</span>
+        <div class="armor-card-info">
+          <span class="armor-card-name">${s(it.name)}</span>
+          <span class="armor-card-type">${armorType.label} · ${cats[parseInt(it.categoria)||0]} · ${it.espacos||1} esp.</span>
+        </div>
+        <span class="armor-card-badge">${defLabel}</span>
+      </div>
+      <div class="armor-toggle-row">
+        <label class="armor-toggle-lbl${it.equipado?' on':''}">
+          <input type="checkbox" ${it.equipado?'checked':''} onchange="toggleEquip(${i});syncFullPageItems()">
+          ${it.equipado ? 'Equipado — somando à Defesa' : 'Desequipado'}
+        </label>
+        <div class="armor-card-actions">
+          <button class="ic-btn" onclick="openItemModal(${i});syncFullPageItems()">✏️</button>
+          <button class="ic-btn danger" onclick="removeItem('inventory',${i});syncFullPageItems()">🗑️</button>
+        </div>
+      </div>
+      ${it.desc?`<div style="padding:4px 10px 7px;font-size:.72rem;color:var(--muted);line-height:1.45">${s(it.desc)}</div>`:''}
+    </div>`;
+  }
+
   return `<div class="item-card${it.equipado?' equipped-card':''}">
     <div class="item-card-hdr">
-      <label class="equip-check"><input type="checkbox" ${it.equipado?'checked':''} onchange="toggleEquip(${i});syncFullPageItems()"><span class="item-name">${(window.sanitize||String)(it.name)}</span></label>
+      <label class="equip-check"><input type="checkbox" ${it.equipado?'checked':''} onchange="toggleEquip(${i});syncFullPageItems()"><span class="item-name">${s(it.name)}</span></label>
       <div class="item-actions">
         <button class="ic-btn" onclick="openItemModal(${i});syncFullPageItems()">✏️</button>
         <button class="ic-btn danger" onclick="removeItem('inventory',${i});syncFullPageItems()">🗑️</button>
@@ -1576,21 +2103,21 @@ function buildItemCard(it, i) {
       <span class="tag">${cats[parseInt(it.categoria)||0]}</span>
       <span class="tag">${it.espacos||1} espaço${(it.espacos||1)>1?'s':''}</span>
     </div>
-    ${it.desc?`<p class="item-notes">${(window.sanitize||String)(it.desc)}</p>`:''}
+    ${it.desc?`<p class="item-notes">${s(it.desc)}</p>`:''}
   </div>`;
 }
 
 // ─── Sync portrait / NEX display ───
 const _baseOnHC = onHeaderChange;
-function onHeaderChange(){
+onHeaderChange = function(){
   _baseOnHC();
   _syncDisplays();
-}
+};
 const _baseUS = updateStats;
-function updateStats(){
+updateStats = function(){
   _baseUS();
   _syncDisplays();
-}
+};
 function _syncDisplays(){
   const nd = document.getElementById('port-name-display');
   const pd = document.getElementById('port-player-display');
@@ -1613,6 +2140,9 @@ function _syncDisplays(){
     }
     const badge = document.getElementById('port-class-display');
     if (badge) { badge.textContent = c?.label || char.class; badge.style.color = col; }
+    // Portrait aura — class color ring
+    const pwrap = document.getElementById('portrait-img')?.closest('.portrait-wrap');
+    if (pwrap) pwrap.style.boxShadow = `0 0 0 2px ${col}55, 0 0 24px ${col}22`;
   }
   // PV / SAN visual warnings
   if (typeof maxPV==='function') {
@@ -1630,8 +2160,8 @@ const _baseRenderAttacks   = renderAttacks;
 const _baseRenderRituals   = renderRituals;
 const _baseRenderAbilities = renderAbilities;
 const _baseRenderInventory = renderInventory;
-function renderAttacks()   { _baseRenderAttacks();   syncFullPageCombat(); }
-function renderRituals() {
+renderAttacks = function() { _baseRenderAttacks();   syncFullPageCombat(); };
+renderRituals = function() {
   // Full override: render rpanel with rituais-ativos toggle + keep full page in sync
   const el = document.getElementById('rituals-list');
   if (el) {
@@ -1667,9 +2197,9 @@ function renderRituals() {
   }
   syncFullPageRituals();
   if (typeof renderRituaisAtivos==='function') renderRituaisAtivos();
-}
-function renderAbilities() { _baseRenderAbilities(); syncFullPageAbilities(_pageCat); }
-function renderInventory() { _baseRenderInventory(); syncFullPageItems(); }
+};
+renderAbilities = function() { _baseRenderAbilities(); syncFullPageAbilities(_pageCat); };
+renderInventory = function() { _baseRenderInventory(); syncFullPageItems(); };
 
 // ─── Grimório: filtro por círculo e elemento ───
 let _grimFilter = 'all';
@@ -1945,18 +2475,229 @@ function renderConjuracoes() {
 }
 function clearConjuracoes() { _conjuracoes = []; renderConjuracoes(); }
 
+// ─────────────────────────────────────────────────────────────
+//  ORÁCULO — Chat Assistente
+// ─────────────────────────────────────────────────────────────
+let _chatHistory = [];
+
+function getCharContext() {
+  try {
+    const trainedSkills = (window.SKILLS_DATA || [])
+      .filter(s => (char.skills[s.id]?.training || 0) > 0)
+      .map(s => `${s.name} (${['','Treinado','Veterano','Expert'][char.skills[s.id].training]})`);
+    return JSON.stringify({
+      nome: char.name || '—',
+      classe: char.class || '—',
+      nex: char.nex || 0,
+      origem: char.origin || '—',
+      atributos: char.attrs || {},
+      pericias_treinadas: trainedSkills,
+      habilidades: (char.abilities || []).map(a => a.name || a.id),
+      rituais: (char.rituals || []).map(r => r.name),
+      inventario: (char.inventory || []).map(i => i.name),
+      dominio: char.dominio?.name || null,
+      pv_atual: char.pvCur,
+      pe_atual: char.peCur,
+      san_atual: char.sanCur
+    }, null, 2);
+  } catch (e) { return '{}'; }
+}
+
+function _chatRenderMsg(role, text) {
+  const wrap = document.getElementById('chat-messages');
+  if (!wrap) return null;
+  const div = document.createElement('div');
+  div.className = `chat-bubble ${role === 'user' ? 'user' : 'bot'}`;
+  // Render: escapa HTML, depois aplica markdown (ordem importa: line-based antes de \n→<br>)
+  div.innerHTML = text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/^#{1,3} (.+)$/gm, '<strong style="color:var(--accent);font-size:.82rem;display:block;margin:4px 0 2px">$1</strong>')
+    .replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--border);margin:6px 0">')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code style="background:var(--card2);padding:1px 4px;border-radius:3px;font-size:.75rem">$1</code>')
+    .replace(/\n/g, '<br>');
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+  return div;
+}
+
+async function sendChatMessage() {
+  const inp = document.getElementById('chat-input');
+  const btn = document.getElementById('chat-send-btn');
+  const msg = (inp?.value || '').trim();
+  if (!msg) return;
+
+  inp.value = '';
+  inp.style.height = '';
+  if (btn) btn.disabled = true;
+
+  _chatRenderMsg('user', msg);
+
+  const typing = _chatRenderMsg('bot', '● ● ●');
+  if (typing) typing.classList.add('typing');
+
+  try {
+    const resp = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: msg,
+        history: _chatHistory.slice(-10),
+        char_context: getCharContext()
+      })
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    if (typing) typing.remove();
+    _chatRenderMsg('bot', data.reply || '(sem resposta)');
+    if (data.actions && data.actions.length) _renderActionButtons(data.actions);
+    _chatHistory.push({ role: 'user', content: msg });
+    _chatHistory.push({ role: 'assistant', content: data.reply || '' });
+    if (_chatHistory.length > 20) _chatHistory = _chatHistory.slice(-20);
+  } catch (err) {
+    if (typing) {
+      typing.classList.remove('typing');
+      typing.innerHTML = '❌ Erro de conexão com o servidor. Verifique se o backend está rodando.';
+    }
+  }
+  if (btn) btn.disabled = false;
+  inp?.focus();
+}
+
+function clearChat() {
+  _chatHistory = [];
+  const wrap = document.getElementById('chat-messages');
+  if (wrap) wrap.innerHTML = '<div class="chat-bubble bot">🔮 Histórico limpo. O que deseja consultar?</div>';
+}
+
+function _renderActionButtons(actions) {
+  const wrap = document.getElementById('chat-messages');
+  if (!wrap || !actions || !actions.length) return;
+  const row = document.createElement('div');
+  row.className = 'chat-action-row';
+  actions.forEach(action => {
+    const btn = document.createElement('button');
+    btn.className = 'chat-action-btn';
+    btn.textContent = `✅ Aplicar: ${action.desc || 'mudança na ficha'}`;
+    btn.onclick = () => {
+      if (applyCharAction(action)) {
+        btn.textContent = '✔ Aplicado!';
+        btn.disabled = true;
+      }
+    };
+    row.appendChild(btn);
+  });
+  wrap.appendChild(row);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function applyCharAction(action) {
+  const tipo = (action.tipo || '').toLowerCase();
+  const d    = action.dados || {};
+  if (tipo === 'set_attr') {
+    const a = (d.attr || '').toLowerCase();
+    const v = Math.max(1, Math.min(5, parseInt(d.valor) || 1));
+    const MAP = {agi:'agi', for:'str', int:'int', pre:'pre', vig:'vig'};
+    const key = MAP[a] || a;
+    if (!char.attrs.hasOwnProperty(key)) { toast('⚠️ Atributo inválido.'); return false; }
+    char.attrs[key] = v;
+  } else if (tipo === 'set_nex') {
+    const nex = parseInt(d.nex) || 5;
+    char.nex = nex;
+  } else if (tipo === 'set_class') {
+    if (!d.classe) { toast('⚠️ Classe inválida.'); return false; }
+    char.class = d.classe;
+  } else if (tipo === 'set_origin') {
+    char.origin = d.origem || d.origin || '';
+  } else if (tipo === 'set_name') {
+    char.name = d.nome || '';
+    const el = document.getElementById('char-name');
+    if (el) el.value = char.name;
+  } else {
+    toast('⚠️ Ação desconhecida: ' + tipo);
+    return false;
+  }
+  updateStats();
+  autoSave();
+  toast('✨ Oráculo atualizou a ficha!');
+  return true;
+}
+
+// ─── COLUMN RESIZE DRAG ───────────────────────────────────
+(function() {
+  function initResizer(resizerId, getA, getB, setA, setB, minA, minB) {
+    const el = document.getElementById(resizerId);
+    if (!el) return;
+    let startX, startWA, startWB;
+    el.addEventListener('mousedown', e => {
+      e.preventDefault();
+      startX  = e.clientX;
+      startWA = getA().getBoundingClientRect().width;
+      startWB = getB().getBoundingClientRect().width;
+      el.classList.add('dragging');
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+
+      function onMove(e) {
+        const dx = e.clientX - startX;
+        const newA = Math.max(minA, startWA + dx);
+        const newB = Math.max(minB, startWB - dx);
+        setA(newA); setB(newB);
+      }
+      function onUp() {
+        el.classList.remove('dragging');
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+      }
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+  }
+
+  const colLeft   = () => document.querySelector('.col-left');
+  const colCenter = () => document.querySelector('#page-ficha .col-center');
+  const colRight  = () => document.querySelector('.col-right');
+
+  function setW(el, w) { if (el) { el.style.width = w + 'px'; el.style.flexShrink = '0'; } }
+
+  // Resizer esquerdo: col-left ↔ col-center (col-center perde flex:1 ao arrastar)
+  initResizer('resizer-left',
+    colLeft, colCenter,
+    w => setW(colLeft(), w),
+    w => { const c = colCenter(); if (c) { c.style.flex = 'none'; c.style.width = w + 'px'; } },
+    160, 200
+  );
+
+  // Resizer direito: col-center ↔ col-right
+  initResizer('resizer-right',
+    colCenter, colRight,
+    w => { const c = colCenter(); if (c) { c.style.flex = 'none'; c.style.width = w + 'px'; } },
+    w => setW(colRight(), w),
+    200, 220
+  );
+})();
+
+// Enter envia; Shift+Enter insere nova linha
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && document.activeElement?.id === 'chat-input') {
+    e.preventDefault();
+    sendChatMessage();
+  }
+});
+
 // ─── Init on DOMContentLoaded: render saved dice ───
 document.addEventListener('DOMContentLoaded', () => renderSavedDice());
 // ─── Skills search filter ───
 function filterSkillsTable() {
   const q = (document.getElementById('skills-search')?.value || '').toLowerCase();
   document.querySelectorAll('#skills-body tr').forEach(tr => {
-    if (!q) { tr.classList.remove('skills-tr-hidden'); return; }
-    const name = tr.querySelector('.skill-name-cell,.sk-name')?.textContent.toLowerCase() || '';
-    tr.classList.toggle('skills-tr-hidden', !name.includes(q));
+    const name = tr.querySelector('.sk-name')?.textContent.toLowerCase() || '';
+    tr.style.display = (!q || name.includes(q)) ? '' : 'none';
   });
 }
-
 // ─── Sustentar todos os rituais ativos (gastar PE) ───
 function deductPeAtivos() {
   const ativos = char.rituaisAtivos || [];
@@ -2177,70 +2918,485 @@ function _addItemFromBrowser(idx) {
   toast(`📦 <strong>${sanitize(it.name)}</strong> adicionado ao inventário!`);
 }
 
+// ─── Export Sheet ───
+function renderExportSheet() {
+  const el = document.getElementById('export-sheet');
+  if (!el) return;
+  const S = window.sanitize || String;
+  const cls = (window.CLASSES_DATA && CLASSES_DATA[char.class]) || {};
+  const nexIdx = char.nex || 0;
+  const nexVal = (window.NEX_VALUES && NEX_VALUES[nexIdx]) || '5%';
+  const origin = char.origin || '—';
+
+  // ─── Recursos ───
+  const pv  = typeof maxPV  === 'function' ? maxPV()  : (char.maxPV  || 0);
+  const pe  = typeof maxPE  === 'function' ? maxPE()  : (char.maxPE  || 0);
+  const san = typeof maxSAN === 'function' ? maxSAN() : (char.maxSAN || 0);
+  const defVal  = typeof defense  === 'function' ? defense()  : '—';
+  const blqVal  = typeof bloqueio === 'function' ? bloqueio() : '—';
+  const esqVal  = typeof esquiva  === 'function' ? esquiva()  : '—';
+
+  // ─── Atributos ───
+  const attrKeys = ['agi','for','int','pre','vig'];
+  const attrNames = {agi:'AGI',for:'FOR',int:'INT',pre:'PRE',vig:'VIG'};
+  const attrColors = {agi:'#3498db',for:'#e74c3c',int:'#9b59b6',pre:'#f39c12',vig:'#27ae60'};
+  const attrsHtml = attrKeys.map(k => `
+    <div class="exp-attr-box" style="border-color:${attrColors[k]}22">
+      <span class="exp-attr-name" style="color:${attrColors[k]}">${attrNames[k]}</span>
+      <span class="exp-attr-val">${char.attrs[k] || 1}</span>
+    </div>`).join('');
+
+  // ─── Perícias (todas) ───
+  const TRAIN_LABEL = ['—','Treinado','Veterano','Expert'];
+  const allSkills = window.SKILLS_DATA || [];
+  const skillRows = allSkills.map(s => {
+    const sk = char.skills[s.id] || {};
+    const tr = typeof sk === 'object' ? (sk.training || 0) : (sk || 0);
+    const outros = typeof sk === 'object' ? (sk.outros || 0) : 0;
+    if (tr === 0 && outros === 0) return '';
+    const label = TRAIN_LABEL[tr] || '—';
+    const stars = '★'.repeat(tr) + '☆'.repeat(Math.max(0, 3-tr));
+    const bonus = typeof skillBonus === 'function' ? skillBonus(s.id) : 0;
+    const dice  = typeof skillDice  === 'function' ? skillDice(s.id)  : '—';
+    return `<div class="exp-skill">
+      <span>${S(s.name)}</span>
+      <span style="color:var(--muted);font-size:.62rem">${s.attr.toUpperCase()}</span>
+      <span style="letter-spacing:2px;color:#f39c12;font-size:.7rem">${stars}</span>
+      <span style="color:var(--muted);font-size:.62rem">${label}</span>
+      <span style="color:var(--accent);font-size:.65rem;font-family:'Share Tech Mono',monospace">${bonus >= 0 ? '+' : ''}${bonus} / ${dice}</span>
+    </div>`;
+  }).filter(Boolean).join('');
+  const skillsBlock = skillRows || '<span style="color:var(--muted);font-size:.7rem">Nenhuma perícia treinada.</span>';
+
+  // ─── Ataques ───
+  const atksHtml = (char.attacks || []).length
+    ? (char.attacks).map(a => `<div class="exp-entry">
+      <b>⚔️ ${S(a.name || '?')}</b>
+      <span class="exp-pe" style="background:rgba(231,76,60,.12);border-color:rgba(231,76,60,.3);color:#e74c3c">${S(a.damage||'—')}</span>
+      ${a.damage_type ? `<span class="exp-tag">${S(a.damage_type)}</span>` : ''}
+      ${a.pericia ? `<span class="exp-tag">${S(a.pericia)}</span>` : ''}
+      ${a.alcance ? `<span class="exp-tag">${S(a.alcance)}</span>` : ''}
+      ${a.atk_bonus ? `<span class="exp-tag">+${a.atk_bonus} bônus</span>` : ''}
+      <span class="exp-tag">Crit ${a.critico||20}/×${a.multiplicador||2}</span>
+      ${a.notes ? `<p class="exp-desc">${S(a.notes)}</p>` : ''}
+    </div>`).join('')
+    : '<span style="color:var(--muted);font-size:.7rem">Nenhum ataque cadastrado.</span>';
+
+  // ─── Domínio ───
+  const domHtml = char.dominio
+    ? `<div class="exp-entry" style="border-left:2px solid #9b59b6">
+        <b>🌀 ${S(char.dominio.name || '?')}</b>
+        ${char.dominio.pe_cost ? `<span class="exp-pe">${char.dominio.pe_cost} PE</span>` : ''}
+        ${char.dominio.action ? `<span class="exp-tag">${S(char.dominio.action)}</span>` : ''}
+        <p class="exp-desc">${S(char.dominio.desc || '')}</p>
+      </div>`
+    : '<span style="color:var(--muted);font-size:.7rem">Nenhum domínio.</span>';
+
+  // ─── Habilidades ───
+  const abils = [...(char.abilities || []), ...(char.techniques || [])];
+  const abilsHtml = abils.length
+    ? abils.map(a => `<div class="exp-entry">
+      <b>${S(a.name || '?')}</b>
+      ${a.pe ? `<span class="exp-pe">${a.pe} PE</span>` : ''}
+      ${a.action ? `<span class="exp-tag">${S(a.action)}</span>` : ''}
+      ${a.type ? `<span class="exp-tag">${S(a.type)}</span>` : ''}
+      ${a.desc ? `<p class="exp-desc">${S(a.desc)}</p>` : ''}
+    </div>`).join('')
+    : '<span style="color:var(--muted);font-size:.7rem">Nenhuma habilidade.</span>';
+
+  // ─── Rituais ───
+  const rits = (char.rituals || []);
+  const ritsHtml = rits.length
+    ? rits.map(r => `<div class="exp-entry">
+      <b>🔮 ${S(r.name || '?')}</b>
+      ${r.elemento ? `<span class="exp-tag">${S(r.elemento)}</span>` : ''}
+      ${r.circulo ? `<span class="exp-tag">${S(r.circulo)}° Círc.</span>` : ''}
+      ${r.pe ? `<span class="exp-pe">${r.pe} PE</span>` : ''}
+      ${r.execucao ? `<span class="exp-tag">${S(r.execucao)}</span>` : ''}
+      ${r.alcance   ? `<div class="exp-desc" style="margin-top:2px"><b style="color:var(--muted);font-size:.6rem">ALCANCE</b> ${S(r.alcance)}</div>` : ''}
+      ${r.alvo      ? `<div class="exp-desc"><b style="color:var(--muted);font-size:.6rem">ALVO</b> ${S(r.alvo)}</div>` : ''}
+      ${r.duracao   ? `<div class="exp-desc"><b style="color:var(--muted);font-size:.6rem">DURAÇÃO</b> ${S(r.duracao)}</div>` : ''}
+      ${r.resistencia ? `<div class="exp-desc"><b style="color:var(--muted);font-size:.6rem">RESISTÊNCIA</b> ${S(r.resistencia)}</div>` : ''}
+      ${r.desc ? `<p class="exp-desc" style="margin-top:4px">${S(r.desc)}</p>` : ''}
+    </div>`).join('')
+    : '<span style="color:var(--muted);font-size:.7rem">Nenhum ritual.</span>';
+
+  // ─── Inventário ───
+  const CAT_LABEL = {1:'Cat I',2:'Cat II',3:'Cat III',4:'Cat IV',0:'Sem Cat'};
+  const invHtml = (char.inventory || []).length
+    ? (char.inventory).map(it => `<div class="exp-entry">
+      <b>📦 ${S(it.name || it.id || '?')}</b>
+      ${it.qtd && it.qtd > 1 ? `<span class="exp-tag">×${it.qtd}</span>` : ''}
+      ${it.cat !== undefined ? `<span class="exp-tag">${CAT_LABEL[it.cat]||'?'}</span>` : ''}
+      ${it.espacos ? `<span class="exp-tag">${it.espacos} esp.</span>` : ''}
+      ${it.equipped ? `<span class="exp-tag" style="color:#27ae60;border-color:#27ae6044">Equipado</span>` : ''}
+      ${it.desc ? `<p class="exp-desc">${S(it.desc)}</p>` : ''}
+    </div>`).join('')
+    : '<span style="color:var(--muted);font-size:.7rem">Inventário vazio.</span>';
+
+  // ─── Descrição ───
+  const d = char.desc || {};
+  const descFields = [
+    ['Aparência',    d.appearance],
+    ['Personalidade',d.personality],
+    ['Histórico',    d.history],
+    ['Objetivo',     d.objective],
+    ['Anotações',    d.notes],
+  ].filter(([,v]) => v && v.trim());
+  const descHtml = descFields.length
+    ? descFields.map(([l,v]) => `<div style="margin-bottom:8px"><span style="font-size:.6rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700">${l}</span><p class="exp-desc" style="white-space:pre-wrap;margin-top:2px">${S(v)}</p></div>`).join('')
+    : '<span style="color:var(--muted);font-size:.7rem">Sem descrição preenchida.</span>';
+
+  el.innerHTML = `
+  <div class="exp-header">
+    <div>
+      <h3 class="exp-name">${S(char.name || '— Sem Nome —')}</h3>
+      <span class="exp-sub">${S(cls.name || char.class || '—')} &nbsp;|&nbsp; NEX ${nexVal} &nbsp;|&nbsp; ${S(origin)}</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+      <div class="exp-resources">
+        <div class="exp-res-box" style="color:#e74c3c"><span class="exp-res-lbl">PV</span><span class="exp-res-val">${char.currentPV ?? 0}/${pv}</span></div>
+        <div class="exp-res-box" style="color:#3498db"><span class="exp-res-lbl">PE</span><span class="exp-res-val">${char.currentPE ?? 0}/${pe}</span></div>
+        <div class="exp-res-box" style="color:#f39c12"><span class="exp-res-lbl">SAN</span><span class="exp-res-val">${char.currentSAN ?? 0}/${san}</span></div>
+      </div>
+      <div style="display:flex;gap:10px;font-size:.65rem;color:var(--muted)">
+        <span>Defesa: <b style="color:var(--text)">${defVal}</b></span>
+        <span>Bloqueio: <b style="color:var(--text)">${blqVal}</b></span>
+        <span>Esquiva: <b style="color:var(--text)">${esqVal}</b></span>
+      </div>
+    </div>
+  </div>
+  <div class="exp-attrs">${attrsHtml}</div>
+  <div class="exp-section"><div class="exp-section-hdr">📊 Perícias</div><div class="exp-skills-grid">${skillsBlock}</div></div>
+  <div class="exp-section"><div class="exp-section-hdr">⚔️ Ataques</div>${atksHtml}</div>
+  <div class="exp-section"><div class="exp-section-hdr">🌀 Domínio</div>${domHtml}</div>
+  <div class="exp-section"><div class="exp-section-hdr">✨ Habilidades & Técnicas</div>${abilsHtml}</div>
+  <div class="exp-section"><div class="exp-section-hdr">📖 Rituais</div>${ritsHtml}</div>
+  <div class="exp-section"><div class="exp-section-hdr">📦 Inventário</div>${invHtml}</div>
+  <div class="exp-section"><div class="exp-section-hdr">📝 Descrição</div>${descHtml}</div>`;
+}
+
+function copyExportJson() {
+  const json = JSON.stringify(char, null, 2);
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(json).then(() => toast('JSON copiado! ✔')).catch(() => _fallbackCopy(json));
+  } else { _fallbackCopy(json); }
+}
+function _fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+  ta.remove(); toast('JSON copiado! ✔');
+}
+function printExport() {
+  renderExportSheet();
+  setTimeout(() => window.print(), 150);
+}
+
+// ─────────────────────────────────────────────
+//  WIZARD C.R.I.S. — Remontar Ficha
+// ─────────────────────────────────────────────
+let _wizStep = 0;
+
+function enviarParaCris() { openWizard(); }
+
+function openWizard() {
+  _wizStep = 0;
+  document.getElementById('wiz-overlay').classList.add('active');
+  _renderWizSteps();
+  _renderWizBody();
+}
+function closeWizard() {
+  document.getElementById('wiz-overlay').classList.remove('active');
+}
+function _wizClickOut(e) { if (e.target.id === 'wiz-overlay') closeWizard(); }
+function wizNav(d) {
+  const steps = _wizSteps();
+  const next = _wizStep + d;
+  if (next < 0 || next >= steps.length) return;
+  _wizStep = next;
+  _renderWizSteps();
+  _renderWizBody();
+  document.getElementById('wiz-body').scrollTop = 0;
+}
+
+function _wizSteps() {
+  return [
+    { id:'novo',     label:'① Novo Agente' },
+    { id:'pericias', label:'② Perícias'    },
+    { id:'classe',   label:'③ Classe'      },
+    { id:'toques',   label:'④ Toques Finais' },
+  ];
+}
+
+function _renderWizSteps() {
+  const steps = _wizSteps();
+  const el = document.getElementById('wiz-steps');
+  if (!el) return;
+  el.innerHTML = steps.map((s, i) => {
+    const cls = i < _wizStep ? 'done' : i === _wizStep ? 'active' : '';
+    return `<button class="wiz-step-btn ${cls}" onclick="_wizStep=${i};_renderWizSteps();_renderWizBody()" title="${s.label}">${i < _wizStep ? '✔ ' : ''}${s.label}</button>`;
+  }).join('');
+  const prog = document.getElementById('wiz-progress');
+  if (prog) prog.textContent = `Passo ${_wizStep + 1} de ${steps.length}`;
+  const prev = document.getElementById('wiz-prev-btn');
+  const next = document.getElementById('wiz-next-btn');
+  if (prev) prev.disabled = _wizStep === 0;
+  if (next) {
+    if (_wizStep === steps.length - 1) {
+      next.textContent = '🔮 Abrir C·R·I·S';
+      next.onclick = () => { window.open('https://crisordemparanormal.com/agentes','_blank','noopener,noreferrer'); toast('🔮 Boa sorte, Agente!'); };
+    } else {
+      next.textContent = 'Próximo →';
+      next.onclick = () => wizNav(1);
+    }
+  }
+}
+
+function _wizCopy(text, btnEl) {
+  const copy = (t) => {
+    if (navigator.clipboard) return navigator.clipboard.writeText(t);
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    return Promise.resolve();
+  };
+  copy(text).then(() => {
+    if (btnEl) { btnEl.textContent = '✔ Copiado!'; btnEl.classList.add('copied'); setTimeout(() => { btnEl.textContent = '📋 Copiar'; btnEl.classList.remove('copied'); }, 1800); }
+  });
+}
+
+function _wizField(label, value, id) {
+  const sid = 'wcp_' + id;
+  return `<div class="wiz-fld">
+    <span class="wiz-lbl">${label}</span>
+    <div class="wiz-val" id="wval_${id}">${(window.sanitize||String)(value||'—')}</div>
+    <button class="wiz-copy-btn" id="${sid}" onclick="_wizCopy(${JSON.stringify(String(value||''))},document.getElementById('${sid}'))">📋 Copiar</button>
+  </div>`;
+}
+
+function _renderWizBody() {
+  const el = document.getElementById('wiz-body');
+  if (!el) return;
+  const S = window.sanitize || String;
+  const step = _wizSteps()[_wizStep].id;
+  const cls = (window.CLASSES_DATA && CLASSES_DATA[char.class]) || {};
+  const nexIdx = char.nex || 0;
+  const nexVal = (window.NEX_VALUES && NEX_VALUES[nexIdx]) || '5%';
+
+  if (step === 'novo') {
+    // ── Passo 1: Novo Agente ──────────────────
+    el.innerHTML = `
+    <div style="background:rgba(155,89,182,.08);border:1px solid rgba(155,89,182,.25);border-radius:var(--r);padding:10px 14px;font-size:.74rem;color:var(--muted);line-height:1.6">
+      No site, clique em <b style="color:#bc8cff">Novo Agente</b> e preencha os campos abaixo.<br>
+      <b style="color:var(--text2)">Os atributos podem ser ignorados</b> — pule direto para o próximo passo.
+    </div>
+    ${_wizField('Nome do Personagem', char.name, 'nome')}
+    ${_wizField('Nome do Jogador', char.playerName || '', 'jogador')}
+    ${_wizField('Classe', cls.name || cls.label || char.class || '', 'classe_header')}
+    ${_wizField('NEX', nexVal, 'nex')}
+    ${_wizField('Origem', char.origin || '', 'origem')}`;
+  }
+
+  else if (step === 'pericias') {
+    // ── Passo 2: Perícias ─────────────────────
+    const TRAIN = ['','Treinado','Veterano','Expert'];
+    const STARS = ['','★☆☆','★★☆','★★★'];
+    const allSk = window.SKILLS_DATA || [];
+    const trained = allSk.filter(s => {
+      const sk = char.skills[s.id];
+      const tr = typeof sk === 'object' ? (sk.training||0) : (sk||0);
+      return tr > 0;
+    });
+    const errors = [];
+    if (!trained.length) errors.push('⚠️ Nenhuma perícia treinada encontrada na ficha.');
+
+    const skillRows = trained.map(s => {
+      const sk = char.skills[s.id];
+      const tr = typeof sk === 'object' ? (sk.training||0) : (sk||0);
+      const sid = 'wcp_sk_' + s.id;
+      return `<div class="wiz-skill-row">
+        <span class="wiz-skill-name">${S(s.name)}</span>
+        <span style="font-size:.6rem;color:var(--muted)">${s.attr.toUpperCase()}</span>
+        <span class="wiz-skill-tr">${STARS[tr]||''}</span>
+        <span style="font-size:.65rem;color:#bc8cff">${TRAIN[tr]||''}</span>
+        <button class="wiz-copy-btn" id="${sid}" style="margin-left:4px" onclick="_wizCopy('${S(s.name)} — ${TRAIN[tr]}',document.getElementById('${sid}'))">📋</button>
+      </div>`;
+    }).join('');
+
+    const allNamesVal = trained.map(s => {
+      const sk = char.skills[s.id];
+      const tr = typeof sk === 'object' ? (sk.training||0) : (sk||0);
+      return `${s.name} (${TRAIN[tr]})`;
+    }).join(', ');
+
+    el.innerHTML = `
+    <div style="background:rgba(155,89,182,.08);border:1px solid rgba(155,89,182,.25);border-radius:var(--r);padding:10px 14px;font-size:.74rem;color:var(--muted);line-height:1.6">
+      No site, localize cada perícia na lista e clique para selecionar o grau de treinamento.<br>
+      Use o campo de busca do site para encontrar cada uma rapidamente.
+    </div>
+    ${errors.map(e => `<div class="wiz-skill-warn">${e}</div>`).join('')}
+    <div class="wiz-section-lbl">Perícias Treinadas (${trained.length})</div>
+    <div class="wiz-skill-grid">${skillRows || '<span style="color:var(--muted);font-size:.72rem">Nenhuma.</span>'}</div>
+    ${trained.length ? _wizField('Copiar todas de uma vez', allNamesVal, 'allpericias') : ''}`;
+  }
+
+  else if (step === 'classe') {
+    // ── Passo 3: Classe ───────────────────────
+    if (!char.class || !cls.label) {
+      el.innerHTML = `<div class="wiz-skill-warn">❌ Nenhuma classe selecionada na ficha. Volte à FICHA e escolha uma classe antes de continuar.</div>`;
+      return;
+    }
+    const abils = [...(char.abilities||[]), ...(char.techniques||[])];
+    const ablNames = abils.map(a => a.name||a.id).filter(Boolean).join(', ');
+    const domName  = char.dominio?.name || '';
+    el.innerHTML = `
+    <div style="background:rgba(155,89,182,.08);border:1px solid rgba(155,89,182,.25);border-radius:var(--r);padding:10px 14px;font-size:.74rem;color:var(--muted);line-height:1.6">
+      Selecione a classe e o NEX no site, depois marque as habilidades listadas abaixo.
+    </div>
+    ${_wizField('Classe', cls.label || cls.name || char.class, 'cls_name')}
+    ${_wizField('NEX', nexVal, 'cls_nex')}
+    ${abils.length ? _wizField('Habilidades & Técnicas', ablNames, 'cls_abils') : ''}
+    ${domName ? _wizField('Domínio', domName, 'cls_dom') : ''}
+    ${(char.rituals||[]).length ? _wizField('Rituais', (char.rituals).map(r=>r.name).join(', '), 'cls_rits') : ''}
+    ${(char.attacks||[]).length ? _wizField('Ataques', (char.attacks).map(a=>`${a.name} — ${a.damage||'?'}`).join('\n'), 'cls_atks') : ''}`;
+  }
+
+  else if (step === 'toques') {
+    // ── Passo 4: Toques Finais ────────────────
+    const d = char.desc || {};
+    el.innerHTML = `
+    <div style="background:rgba(155,89,182,.08);border:1px solid rgba(155,89,182,.25);border-radius:var(--r);padding:10px 14px;font-size:.74rem;color:var(--muted);line-height:1.6">
+      Preencha os últimos campos no site para finalizar o agente.
+    </div>
+    ${_wizField('Nome do Personagem', char.name, 'tq_nome')}
+    ${_wizField('Nome do Jogador', char.playerName || '', 'tq_jogador')}
+    ${_wizField('Aparência', d.appearance || '', 'tq_apar')}
+    ${_wizField('Histórico', d.history || '', 'tq_hist')}
+    ${_wizField('Objetivo', d.objective || '', 'tq_obj')}
+    ${d.notes ? _wizField('Anotações', d.notes, 'tq_notes') : ''}
+    <div style="text-align:center;margin-top:8px">
+      <div style="font-size:.7rem;color:var(--muted);margin-bottom:10px">Tudo pronto! Clique em <b style="color:#bc8cff">Abrir C·R·I·S</b> para finalizar no site.</div>
+    </div>`;
+  }
+}
+
 // ─── Render comum ───
 function filterBrowserItems() { renderBrowserItems(); }
+
+// Extrai a parte curta de um campo como "Duração" ou "Resistência"
+function _shortField(val) {
+  if (!val || val === '—') return '—';
+  const known = ['Instantânea','Permanente','Cena','Sustentada','Concentração'];
+  for (const k of known) if (val.startsWith(k)) return k;
+  const s = val.split('. ')[0].split(' ').slice(0,3).join(' ');
+  return s.length > 20 ? s.slice(0,20)+'…' : s;
+}
 
 function renderBrowserItems() {
   const body = document.getElementById('browser-body');
   const q = (document.getElementById('browser-search')?.value || '').toLowerCase();
 
-  let items = _browserData;
-
+  // ─── RITUAIS ───
   if (_browserMode === 'ritual') {
+    let items = [..._browserData];
     if (_browserFilters.elemento) items = items.filter(r => r.elemento === _browserFilters.elemento);
     if (_browserFilters.circulo)  items = items.filter(r => r.circulo == _browserFilters.circulo);
-  } else {
-    items = items.filter(it => it.type === _itemCat);
+    if (q) items = items.filter(r =>
+      (r.name||'').toLowerCase().includes(q) ||
+      (r.desc||'').toLowerCase().includes(q) ||
+      (r.duracao||'').toLowerCase().includes(q) ||
+      (r.alvo||'').toLowerCase().includes(q)
+    );
+    if (!items.length) {
+      body.innerHTML = '<div class="browser-empty">Nenhum ritual encontrado.</div>'; return;
+    }
+
+    const ELEM_CLS = {Sangue:'sangue',Morte:'morte',Conhecimento:'conhecimento',Energia:'energia',Medo:'medo'};
+    const ELEM_COLOR = {Sangue:'#ef4444',Morte:'#94a3b8',Conhecimento:'#60a5fa',Energia:'#fbbf24',Medo:'#c084fc'};
+    const CIRC_LBL = {0:'Preparação',1:'1° Círculo',2:'2° Círculo',3:'3° Círculo',4:'4° Círculo'};
+
+    // Agrupar por círculo
+    const byCircle = {};
+    items.forEach(r => { const c = r.circulo!=null?Number(r.circulo):0; (byCircle[c]=byCircle[c]||[]).push(r); });
+    const circles = Object.keys(byCircle).map(Number).sort((a,b)=>a-b);
+
+    let html = '';
+    circles.forEach(c => {
+      const list = byCircle[c];
+      if (!_browserFilters.circulo) {
+        html += `<div class="brow-circ-hdr brow-circ-${c}">
+          <span class="brow-circ-badge">${CIRC_LBL[c]||c+'° Círculo'}</span>
+          <span class="brow-circ-sep"></span>
+          <span class="brow-circ-count">${list.length} ritual${list.length>1?'s':''}</span>
+        </div>`;
+      }
+      list.forEach(r => {
+        const gIdx = _browserData.indexOf(r);
+        const ec = ELEM_CLS[r.elemento]||'morte';
+        const color = ELEM_COLOR[r.elemento]||'#94a3b8';
+        const resist = (r.resistencia||'').replace(/^Nenhuma?$/i,'').trim();
+        const resistShort = resist ? _shortField(resist) : '';
+        const duracaoShort = _shortField(r.duracao);
+
+        // Descrição expandida: duracao completa + resistência completa + desc
+        let descParts = [];
+        if (r.duracao && r.duracao !== '—') descParts.push(`<strong>Duração:</strong> ${sanitize(r.duracao)}`);
+        if (resist) descParts.push(`<strong>Resistência:</strong> ${sanitize(resist)}`);
+        if (r.desc) descParts.push(sanitize(r.desc));
+        const fullDesc = descParts.join('<br><br>');
+
+        html += `<div class="brow-ritual-card" style="border-left-color:${color}">
+          <div class="brow-ritual-top">
+            <span class="brow-ritual-name">${sanitize(r.name)}</span>
+            ${!_browserFilters.elemento ? `<span class="brow-elem-badge brow-elem-${ec}">${sanitize(r.elemento||'?')}</span>` : ''}
+            <span class="brow-ritual-pe">${r.pe||'?'} PE</span>
+            <button class="brow-item-add" onclick="_addRitualFromBrowser(${gIdx})">+ Adicionar</button>
+          </div>
+          <div class="brow-ritual-stats">
+            <span class="brow-rst"><em>Execução</em>${sanitize(r.execucao||'—')}</span>
+            <span class="brow-rst"><em>Alcance</em>${sanitize(r.alcance||'—')}</span>
+            <span class="brow-rst"><em>Alvo</em>${sanitize(r.alvo||'—')}</span>
+            <span class="brow-rst"><em>Duração</em>${sanitize(duracaoShort)}</span>
+            ${resistShort ? `<span class="brow-rst"><em>Resist.</em>${sanitize(resistShort)}</span>` : ''}
+            ${fullDesc ? `<button class="brow-ritual-expand" onclick="const d=this.nextElementSibling;d.classList.toggle('open');this.textContent=d.classList.contains('open')?'▲ menos':'▼ efeito'">▼ efeito</button>` : ''}
+          </div>
+          ${fullDesc ? `<div class="brow-ritual-desc">${fullDesc}</div>` : ''}
+        </div>`;
+      });
+    });
+    body.innerHTML = html;
+    return;
   }
 
+  // ─── ITENS ───
+  let items = _browserData.filter(it => it.type === _itemCat);
   if (q) items = items.filter(it =>
     (it.name||'').toLowerCase().includes(q) ||
     (it.desc||'').toLowerCase().includes(q)
   );
-
   if (!items.length) {
-    body.innerHTML = '<div class="browser-empty">Nenhum resultado encontrado.</div>';
-    return;
+    body.innerHTML = '<div class="browser-empty">Nenhum resultado encontrado.</div>'; return;
   }
-
-  // Guardar índices reais no _browserData
-  const globalIdxMap = new Map(items.map(it => [it, _browserData.indexOf(it)]));
-
   body.innerHTML = items.map(it => {
-    const gIdx = globalIdxMap.get(it);
-    const srcBadge = it.source ? `<span class="brow-item-badge ${(it.source||'').toLowerCase()}">${it.source}</span>` : '';
-    const subInfo = _browserMode === 'ritual'
-      ? `<span class="brow-item-badge">${it.elemento || '?'} · ${it.circulo}° Círculo</span> <span class="brow-item-badge">${it.pe || '?'} PE</span>`
-      : (it.damage ? `<span class="brow-item-badge">${it.damage} ${it.damage_type||''}</span>` : '') +
-        (it.defense_bonus ? `<span class="brow-item-badge">+${it.defense_bonus} Def</span>` : '') +
-        (it.spaces ? `<span class="brow-item-badge">${it.spaces} esp.</span>` : '');
-
-    const meta = _browserMode === 'ritual'
-      ? `<div class="brow-item-meta">
-          <span>Execução: ${it.execucao||'—'}</span>
-          <span>Alcance: ${it.alcance||'—'}</span>
-          <span>Alvo: ${it.alvo||'—'}</span>
-          <span>Duração: ${it.duracao||'—'}</span>
-          ${it.resistencia&&it.resistencia!=='—'?`<span>Resistência: ${it.resistencia}</span>`:''}
-         </div>`
-      : `<div class="brow-item-meta">
-          ${it.proficiency&&it.proficiency!=='—'?`<span>Prof.: ${it.proficiency}</span>`:''}
-          ${it.range&&it.range!=='—'?`<span>Alcance: ${it.range}</span>`:''}
-          ${it.dr?`<span>RD: ${it.dr}</span>`:''}
-         </div>`;
-
-    const addFn = _browserMode === 'ritual' ? `_addRitualFromBrowser(${gIdx})` : `_addItemFromBrowser(${gIdx})`;
-
+    const gIdx = _browserData.indexOf(it);
+    const srcBadge = it.source ? `<span class="brow-item-badge ${(it.source||'').toLowerCase()}">${sanitize(it.source)}</span>` : '';
+    const subInfo =
+      (it.damage ? `<span class="brow-item-badge">${sanitize(it.damage)} ${sanitize(it.damage_type||'')}</span>` : '') +
+      (it.defense_bonus ? `<span class="brow-item-badge">+${it.defense_bonus} Def</span>` : '') +
+      (it.spaces ? `<span class="brow-item-badge">${it.spaces} esp.</span>` : '');
+    const meta = `<div class="brow-item-meta">
+      ${it.proficiency&&it.proficiency!=='—'?`<span>Prof.: ${sanitize(it.proficiency)}</span>`:''}
+      ${it.range&&it.range!=='—'?`<span>Alcance: ${sanitize(it.range)}</span>`:''}
+      ${it.dr?`<span>RD: ${it.dr}</span>`:''}
+    </div>`;
     return `<div class="brow-item">
       <div class="brow-item-hdr" onclick="this.nextElementSibling.classList.toggle('open')">
         <span class="brow-item-name">${sanitize(it.name)}</span>
         ${subInfo}${srcBadge}
-        <button class="brow-item-add" onclick="event.stopPropagation();${addFn}">+ Adicionar</button>
+        <button class="brow-item-add" onclick="event.stopPropagation();_addItemFromBrowser(${gIdx})">+ Adicionar</button>
       </div>
-      <div class="brow-item-body">
-        ${meta}
-        <p style="margin:0">${sanitize(it.desc||'')}</p>
-      </div>
+      <div class="brow-item-body">${meta}<p style="margin:0">${sanitize(it.desc||'')}</p></div>
     </div>`;
   }).join('');
 }

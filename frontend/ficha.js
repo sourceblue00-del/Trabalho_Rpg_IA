@@ -37,8 +37,15 @@ function maxPE()  {
 }
 function maxSAN() { const c = cls(); return c.sanBase + nexLevel() * c.sanGain; }
 function peRound(){ return nexLevel() + 1; }
+function equippedArmorBonus() {
+    if (!char.inventory) return 0;
+    return char.inventory.reduce((sum, it) => {
+        if (it.equipado && it.defBonus) return sum + (parseInt(it.defBonus) || 0);
+        return sum;
+    }, 0);
+}
 function defense(){
-    let base = 10 + attr('agi') + (parseInt(char.defBonus) || 0);
+    let base = 10 + attr('agi') + (parseInt(char.defBonus) || 0) + equippedArmorBonus();
     const ori = ALL_ORIGINS.find(o => o.name === char.origin);
     if (ori && ori.defBonus) base += ori.defBonus;
     return base;
@@ -63,55 +70,25 @@ function expectedTrained(){ return cls().trainedCount(attr('int')); }
 function countTrained(){ return Object.values(char.skills).filter(s => s.training > 0).length; }
 
 // ─────────────────────────────────────────────
-//  PENTAGON
+//  ATTRIBUTE PIPS (HUD bar visualization)
 // ─────────────────────────────────────────────
-function drawPentagon() {
-    const cv = document.getElementById('penta-canvas');
-    if (!cv) return;
-    const ctx = cv.getContext('2d');
-    const W = cv.width, H = cv.height;
-    const cx = W/2, cy = H/2;
-    const R = Math.min(W,H) * 0.38;
-    ctx.clearRect(0,0,W,H);
-
-    function vertex(i, scale = 1) {
-        const a = -Math.PI/2 + (2*Math.PI/5)*i;
-        return { x: cx + scale*R*Math.cos(a), y: cy + scale*R*Math.sin(a) };
-    }
-    // Grid rings
-    for (let l = 1; l <= 5; l++) {
-        ctx.beginPath();
-        for (let i = 0; i < 5; i++) {
-            const p = vertex(i, l/5);
-            i === 0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
+function renderAttrPips() {
+    const MAX = 5;
+    ATTR_ORDER.forEach(k => {
+        const container = document.getElementById(`pips-${k}`);
+        if (!container) return;
+        const v = attr(k);
+        const color = ATTR_COLOR[k];
+        container.innerHTML = '';
+        for (let i = 1; i <= MAX; i++) {
+            const pip = document.createElement('div');
+            pip.className = 'attr-pip';
+            if (i <= v) {
+                pip.style.background = color;
+                pip.style.boxShadow = `0 0 5px ${color}99`;
+            }
+            container.appendChild(pip);
         }
-        ctx.closePath();
-        ctx.strokeStyle = l===5 ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.04)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-    }
-    // Axis lines
-    for (let i = 0; i < 5; i++) {
-        const p = vertex(i);
-        ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(p.x,p.y);
-        ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1; ctx.stroke();
-    }
-    // Filled area — ATTR_ORDER = ['agi','str','int','pre','vig']
-    ctx.beginPath();
-    ATTR_ORDER.forEach((k, i) => {
-        const v = attr(k), p = vertex(i, Math.max(v,0)/5);
-        i === 0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
-    });
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(240,136,62,0.18)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(240,136,62,0.7)';
-    ctx.lineWidth = 2; ctx.stroke();
-    // Dots
-    ATTR_ORDER.forEach((k, i) => {
-        const v = attr(k), p = vertex(i, Math.max(v,0)/5);
-        ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2);
-        ctx.fillStyle = ATTR_COLOR[k]; ctx.fill();
     });
 }
 
@@ -121,8 +98,28 @@ function drawPentagon() {
 function updateStats() {
     char.defBonus = parseInt(document.getElementById('def-bonus-input')?.value) || 0;
     char.speed    = parseInt(document.getElementById('speed-input')?.value) || 9;
-    char.protection  = document.getElementById('protection-input')?.value || '';
     char.resistances = document.getElementById('resistances-input')?.value || '';
+
+    // Proteção dinâmica a partir de armaduras equipadas
+    const equippedArmors = (char.inventory||[]).filter(it => it.equipado && it.tipo);
+    char.protection = equippedArmors.map(a => a.name).join(', ');
+    const protEl = document.getElementById('protection-display');
+    if (protEl) {
+        if (equippedArmors.length) {
+            protEl.innerHTML = equippedArmors.map((a, _) => {
+                const idx = char.inventory.indexOf(a);
+                const t = (window.ARMOR_TYPES||[]).find(x => x.id === a.tipo);
+                return `<span class="prot-tag">
+                    <span>${t?t.icon:'🛡️'}</span>
+                    <strong>${sanitize(a.name)}</strong>
+                    ${a.defBonus?`<em>+${a.defBonus} Def</em>`:''}
+                    <button class="prot-tag-rem" onclick="toggleEquip(${idx})" title="Desequipar">✕</button>
+                </span>`;
+            }).join('');
+        } else {
+            protEl.innerHTML = '<span style="color:var(--muted);font-size:.7rem">Nenhuma armadura equipada</span>';
+        }
+    }
 
     const mPV = maxPV(), mPE = maxPE(), mSAN = maxSAN();
     char.currentPV  = Math.min(char.currentPV,  mPV);
@@ -140,22 +137,36 @@ function updateStats() {
     setEl('def-val',  defense());
     setEl('blq-val',  bloqueio());
     setEl('esq-val',  esquiva());
-    setEl('def-formula', `= 10 + AGI(${attr('agi')}) + bôn.(${char.defBonus})`);
+    const _ab = equippedArmorBonus();
+    setEl('def-formula', _ab > 0
+        ? `10+AGI(${attr('agi')})+bôn.(${char.defBonus})+arm.(${_ab})`
+        : `= 10 + AGI(${attr('agi')}) + bôn.(${char.defBonus})`);
+
+    // Carga inventário
+    const cargaUsada = (char.inventory||[])
+        .filter(it => parseInt(it.categoria) >= 1)
+        .reduce((s, it) => s + (it.espacos||1), 0);
+    const cargaMax = 5 + (attr('str') * 3);
+    setEl('carga-usada-val', cargaUsada);
+    setEl('carga-max-val', cargaMax);
+
+    // Contagem por categoria
+    for (let c = 1; c <= 4; c++) {
+        const count = (char.inventory||[]).filter(it => parseInt(it.categoria) === c).length;
+        setEl(`cnt-cat${c}`, count);
+    }
 
     // Proficiencies
     const profs = cls().proficiencies || [];
     const pfEl = document.getElementById('prof-tags');
     if (pfEl) pfEl.innerHTML = profs.map(p=>`<span class="prof-tag">${p}</span>`).join('');
 
-    // Skill count
-    setEl('trained-count', `${countTrained()} / ${expectedTrained()}`);
-
-    // Attr circles
+    renderSkillsSummary();
+    renderNexProgress();
     ATTR_ORDER.forEach(k => {
         setEl(`val-${k}`, attr(k));
-        const ring = document.getElementById(`ring-${k}`);
-        if (ring) ring.style.borderColor = ATTR_COLOR[k];
     });
+    renderAttrPips();
 
     autoSave();
 }
@@ -170,7 +181,7 @@ function setEl(id, val) {
 }
 
 // ─────────────────────────────────────────────
-//  UI UPDATE — SKILLS TABLE
+//  UI UPDATE — SKILLS TABLE (renderiza no modal)
 // ─────────────────────────────────────────────
 function updateSkillsTable() {
     const tb = document.getElementById('skills-body');
@@ -183,27 +194,99 @@ function updateSkillsTable() {
         const isOriginSkill = ori.skills.includes(skill.id);
         const bonus = skillBonus(skill.id);
         const tr = document.createElement('tr');
-        if (disabled) tr.className = 'disabled-skill';
-        if (sk.training > 0) tr.classList.add('trained-row');
-        if (isOriginSkill) tr.classList.add('origin-row');
+        tr.className =
+            (disabled ? 'sk-disabled' : '') +
+            (sk.training > 0 ? ' sk-trained' : '') +
+            (isOriginSkill ? ' sk-origin' : '');
         tr.innerHTML = `
-            <td class="skill-name-cell">
-                ${skill.name}${skill.carga?'<sup class="mark-carga">♦</sup>':''}${skill.trainedOnly?'<sup class="mark-trained">★</sup>':''}
-            </td>
-            <td><span class="attr-pip attr-pip-${skill.attr}">${ATTR_ABBR[skill.attr]}</span></td>
-            <td class="dice-cell">${skillDice(skill.id)}</td>
+            <td class="sk-name">${skill.name}${skill.carga?'<sup class="mark-carga">♦</sup>':''}${skill.trainedOnly?'<sup class="mark-trained">★</sup>':''}</td>
+            <td class="tc"><span class="attr-pip attr-pip-${skill.attr}">${ATTR_ABBR[skill.attr]}</span></td>
+            <td class="tc sk-dice">${skillDice(skill.id)}</td>
             <td>
                 <select class="train-sel" data-id="${skill.id}" onchange="onTrainChange(this)">
                     ${TRAINING_NAMES.map((n,i)=>`<option value="${i}"${sk.training===i?' selected':''}>${n}</option>`).join('')}
                 </select>
             </td>
-            <td class="bonus-cell">+${TRAINING_BONUS[sk.training]}</td>
-            <td><input type="number" class="outros-inp" data-id="${skill.id}" value="${sk.outros||0}" onchange="onOutrosChange(this)"></td>
-            <td class="total-cell ${sk.training>0?'total-trained':''}">+${bonus}</td>
-            <td><button class="roll-btn" onclick="rollSkill('${skill.id}')"${disabled?' disabled':''}>🎲</button></td>`;
+            <td class="bonus-cell tc">+${TRAINING_BONUS[sk.training]}</td>
+            <td class="tc"><input type="number" class="outros-inp" data-id="${skill.id}" value="${sk.outros||0}" onchange="onOutrosChange(this)" title="Bônus extra"></td>
+            <td class="total-cell${sk.training>0?' total-trained':''}"">${bonus>=0?'+':''}${bonus}</td>
+            <td class="tc"><button class="roll-btn" onclick="rollSkill('${skill.id}')"${disabled?' disabled':''}>🎲</button></td>`;
         tb.appendChild(tr);
     });
+    renderSkillsSummary();
 }
+
+function renderSkillsSummary() {
+    const n = countTrained(), exp = expectedTrained();
+    setEl('trained-count', `${n} / ${exp}`);
+}
+
+// ─────────────────────────────────────────────
+//  NEX PROGRESSION CARD
+// ─────────────────────────────────────────────
+function renderNexProgress() {
+    const el = document.getElementById('nex-progress-card');
+    if (!el) return;
+    const c = cls();
+    const nex = char.nex;
+    const nexIdx = NEX_VALUES.indexOf(nex);
+
+    // — Perícias
+    const sk_now = countTrained();
+    const sk_exp = expectedTrained();
+    const sk_cls = (sk_now <= sk_exp) ? (sk_now === sk_exp ? 'ok' : 'miss') : 'warn';
+    const sk_lbl = sk_now > sk_exp ? `⚠️ ${sk_now}/${sk_exp}` : `${sk_now}/${sk_exp}`;
+
+    // — Habilidades de classe esperadas (1 por nível de NEX)
+    const hb_exp = (c.nexTable || []).filter(e => e.nex <= nex).length;
+    const hb_now = (char.abilities || []).length;
+    const hb_cls = hb_now >= hb_exp ? 'ok' : (hb_now > 0 ? 'warn' : 'miss');
+
+    // — Bônus de atributo acumulados
+    const attrPattern = /\+1 Atributo|\+2 Pontos/i;
+    const attr_exp = (c.nexTable || []).filter(e => e.nex <= nex && attrPattern.test(e.gains)).length;
+    const attr_cls = attr_exp > 0 ? 'ok' : 'dim';
+
+    // — Domínio (transformado)
+    let domHtml = '';
+    if (char.class === 'transformado') {
+        const hasDom = !!(char.dominio && char.dominio.name);
+        domHtml = `<span class="nex-prog-pill ${hasDom ? 'ok' : 'warn'}">🌀 Domínio ${hasDom ? '✓ Definido' : '⚠️ Não definido'}</span>`;
+    }
+
+    // — Rituais (ocultista)
+    let rituaisHtml = '';
+    if (char.class === 'ocultista') {
+        const maxCirc = nex >= 50 ? 4 : nex >= 30 ? 3 : nex >= 15 ? 2 : 1;
+        const ritNow  = (char.rituals || []).length;
+        rituaisHtml = `<span class="nex-prog-pill ok">🕮 Até ${maxCirc}° Círculo</span>`;
+        rituaisHtml += `<span class="nex-prog-pill ${ritNow > 0 ? 'ok' : 'dim'}">✨ ${ritNow} ritual${ritNow !== 1 ? 'is' : ''}</span>`;
+    }
+
+    // — Técnicas inatas (feiticeiro)
+    let feiticHtml = '';
+    if (char.class === 'feiticeiro') {
+        const tecNow = (char.techniques || []).length;
+        feiticHtml = `<span class="nex-prog-pill ${tecNow > 0 ? 'ok' : 'dim'}">🔮 ${tecNow} técnica${tecNow !== 1 ? 's' : ''} inata${tecNow !== 1 ? 's' : ''}</span>`;
+    }
+
+    // — Próximo NEX
+    const nextRow = (c.nexTable || []).find(e => e.nex > nex);
+    const nextHtml = nextRow
+        ? `<span class="nex-prog-next">▶ Próximo (NEX ${nextRow.nex}%): ${nextRow.gains}</span>`
+        : `<span class="nex-prog-next" style="color:var(--accent)">NEX máximo atingido!</span>`;
+
+    el.innerHTML = `
+        <span class="nex-prog-pill ${sk_cls}">📖 Perícias ${sk_lbl}</span>
+        <span class="nex-prog-pill ${hb_cls}">⚡ Habilidades ${hb_now}/${hb_exp}</span>
+        <span class="nex-prog-pill ${attr_cls}">💪 +${attr_exp} Attr</span>
+        ${domHtml}
+        ${rituaisHtml}
+        ${feiticHtml}
+        ${nextHtml}
+    `;
+}
+
 
 // ─────────────────────────────────────────────
 //  ORIGIN INFO BOX
@@ -214,21 +297,57 @@ function updateOriginBox() {
     const ori = ALL_ORIGINS.find(o => o.name === char.origin);
     if (!ori || !ori.power) { box.style.display = 'none'; return; }
     box.style.display = 'block';
+    let nexSection = '';
+    if (ori.nexHints && ori.nexHints.length) {
+        const currentHints = ori.nexHints.filter(h => h.nex <= char.nex);
+        const nextHint = ori.nexHints.find(h => h.nex > char.nex);
+        nexSection = `<details style="margin-top:6px"><summary style="font-size:.72rem;color:var(--accent);cursor:pointer;user-select:none">📈 Progressão NEX</summary><div style="margin-top:4px">`;
+        if (currentHints.length) {
+            nexSection += currentHints.map(h =>
+                `<div style="border-left:2px solid var(--accent);padding:2px 6px;margin-bottom:3px;font-size:.73rem">
+                    <strong style="color:var(--accent)">${h.nex}%</strong> — ${sanitize(h.gains)}
+                </div>`
+            ).join('');
+        }
+        if (nextHint) {
+            nexSection += `<div style="border-left:2px solid var(--muted);padding:2px 6px;margin-bottom:3px;font-size:.73rem;opacity:.6">
+                <strong style="color:var(--muted)">Próximo: NEX ${nextHint.nex}%</strong> — ${sanitize(nextHint.gains)}
+            </div>`;
+        }
+        nexSection += `</div></details>`;
+    }
     box.innerHTML = `<span class="origin-src">[${ori.source}] ${ori.name}</span>
         <p class="origin-power">${sanitize(ori.power)}</p>
-        ${ori.skills.length ? `<p class="origin-skills">Perícias: <strong>${ori.skills.map(id=>SKILLS_DATA.find(s=>s.id===id)?.name||id).join(', ')}</strong></p>` : ''}`;
+        ${ori.skills.length ? `<p class="origin-skills">Perícias: <strong>${ori.skills.map(id=>SKILLS_DATA.find(s=>s.id===id)?.name||id).join(', ')}</strong></p>` : ''}
+        ${nexSection}`;
 }
 
 // ─────────────────────────────────────────────
 //  PATENTE
 // ─────────────────────────────────────────────
+function parseLimites(str) {
+    const out = {1:0, 2:0, 3:0, 4:0};
+    if (!str) return out;
+    // format: "Cat I: 3 — Cat II: 2 — Cat III: 1"
+    const remap = {'I':1,'II':2,'III':3,'IV':4};
+    str.split(/—|—|-/).forEach(part => {
+        const m = part.match(/Cat\s*([IVi]+)\s*[:=]\s*(\d+)/i);
+        if (m) {
+            const n = remap[m[1].toUpperCase()];
+            if (n) out[n] = parseInt(m[2]);
+        }
+    });
+    return out;
+}
 function updatePatente() {
     char.prestigio = parseInt(document.getElementById('prestigio-input')?.value) || 0;
     let pt = PATENTES[0];
     PATENTES.forEach(p => { if (char.prestigio >= p.min) pt = p; });
-    setEl('patente-name', pt.name);
+    setEl('patente-name',    pt.name);
     setEl('patente-credito', pt.credito);
     setEl('patente-limites', pt.limites);
+    const lims = parseLimites(pt.limites);
+    for (let c = 1; c <= 4; c++) setEl(`lim-cat${c}`, lims[c] || 0);
     autoSave();
 }
 
@@ -239,7 +358,7 @@ function changeAttr(k, delta) {
     const nv = attr(k) + delta;
     if (nv < 0 || nv > 5) return;
     char.attrs[k] = nv;
-    drawPentagon();
+    renderAttrPips();
     updateStats();
     updateSkillsTable();
 }
@@ -255,9 +374,45 @@ function onClassChange() {
     updateStats(); updateSkillsTable();
 }
 function onNexChange() {
-    char.nex = parseInt(document.getElementById('char-nex').value);
+    const prevNex = char.nex;
+    const newNex  = parseInt(document.getElementById('char-nex').value);
+    char.nex = newNex;
     char.currentPV = maxPV(); char.currentPE = maxPE(); char.currentSAN = maxSAN();
     updateStats();
+    if (newNex > prevNex) {
+        showNexLevelUp(prevNex, newNex);
+        updateOriginBox(); // refresh nexHints display
+    }
+}
+function showNexLevelUp(prevNex, newNex) {
+    const c = CLASSES_DATA[char.class];
+    const ori = ALL_ORIGINS.find(o => o.name === char.origin);
+    const classRows = (c?.nexTable || []).filter(row => row.nex > prevNex && row.nex <= newNex);
+    const oriRows   = (ori?.nexHints || []).filter(row => row.nex > prevNex && row.nex <= newNex);
+    if (!classRows.length && !oriRows.length) return;
+
+    const buildRows = (title, color, rows, nexLabel) =>
+        rows.map(row =>
+            `<div style="border-left:3px solid ${color};padding:5px 10px;margin-bottom:5px;background:var(--card);border-radius:0 4px 4px 0">
+                <span style="color:${color};font-weight:700;font-size:.76rem">${nexLabel ? `${title} — ` : ''}NEX ${row.nex}%</span>
+                ${title && nexLabel ? '' : `<span style="color:var(--muted);font-size:.72rem"> — ${title}</span>`}
+                <p style="margin:2px 0 0;font-size:.79rem;color:var(--text)">${sanitize(row.gains)}</p>
+            </div>`
+        ).join('');
+
+    let body = '';
+    if (classRows.length) {
+        body += `<p style="font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin:0 0 5px">${c?.label || 'Classe'}</p>`;
+        body += buildRows('', 'var(--accent)', classRows, false);
+        if (c?.attrBonus) body += `<p style="font-size:.74rem;color:var(--muted);margin:4px 0 8px">🎯 Atributos da classe: <strong style="color:var(--accent)">${c.attrBonus.join(', ')}</strong></p>`;
+    }
+    if (oriRows.length) {
+        body += `<p style="font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#f39c12;margin:8px 0 5px">Origem — ${ori.name}</p>`;
+        body += buildRows('', '#f39c12', oriRows, false);
+    }
+
+    openBaseModal(`📈 NEX ${prevNex}% → ${newNex}% — Você subiu!`, `<div>${body}</div>`, null);
+    document.getElementById('modal-save-btn').style.display = 'none';
 }
 function onOriginChange() {
     char.origin = document.getElementById('char-origin').value;
@@ -290,18 +445,19 @@ function onDescChange() {
 //  TABS
 // ─────────────────────────────────────────────
 function switchTab(id, btn) {
-    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.rpanel-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.rpanel-tab').forEach(b => b.classList.remove('active'));
     document.getElementById('tab-' + id)?.classList.add('active');
     if (btn) btn.classList.add('active');
 }
-let currentAbilityCat = 'classe';
+function switchRTab(id, btn) { switchTab(id, btn); }
+window.switchTab  = switchTab;
+window.switchRTab = switchRTab;
+let currentAbilityCat = 'all';
 function switchAbilityCat(cat, btn) {
     currentAbilityCat = cat;
     document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    const titles = { classe:'Habilidades de Classe', tecnica:'Técnicas Inatas', dominio:'Expansão de Domínio' };
-    setEl('ability-cat-title', titles[cat] || cat);
     renderAbilities();
 }
 
@@ -379,40 +535,93 @@ function renderAttacks() {
 // ─────────────────────────────────────────────
 //  RENDER — ABILITIES
 // ─────────────────────────────────────────────
+function abilityTypeMeta(a, arr) {
+    const t = arr === 'techniques' ? 'TecnicaInata' : (a.type || 'Classe');
+    const map = {
+        'TecnicaInata':    { icon:'🔮', label:'Inata',      color:'#f39c12' },
+        'ExpansaoDominio': { icon:'🌀', label:'Domínio',    color:'#9b59b6' },
+        'PoderParanormal': { icon:'👁️',  label:'Paranormal', color:'#00cfff' },
+        'Classe':          { icon:'⚡',  label:'Classe',     color:'#3b82f6' },
+        'Costume':         { icon:'✨',  label:'Custom',     color:'#6b7280' }
+    };
+    return map[t] || map['Classe'];
+}
+
 function renderAbilities() {
     const el = document.getElementById('abilities-list');
     if (!el) return;
     const cat = currentAbilityCat;
+    const parts = [];
 
-    if (cat === 'tecnica') {
-        if (!char.techniques.length) { el.innerHTML = empty('✦','Nenhuma técnica. Adicione técnicas inatas únicas do seu personagem.'); return; }
-        el.innerHTML = char.techniques.map((t,i) => abilityCard(t, i, 'techniques')).join('');
-    } else if (cat === 'dominio') {
-        if (!char.dominio) { el.innerHTML = `<div class="dominio-slot">${empty('🌀','Expansão de Domínio não definida.')}<button class="btn btn-accent" style="margin:8px auto;display:block" onclick="openExpansaoModal()">Definir Expansão de Domínio</button></div>`; return; }
-        el.innerHTML = `<div class="dominio-card">
-            <div class="item-card-header"><span class="item-name" style="color:#bc8cff">🌀 ${sanitize(char.dominio.name)}</span>
-            <button class="ic-btn" onclick="openExpansaoModal()">✏️</button></div>
-            <p class="item-notes">${sanitize(char.dominio.desc)}</p>
-            ${char.dominio.pe_cost?`<span class="detail-tag">${char.dominio.pe_cost} PE</span>`:''}
-        </div>`;
-    } else {
-        if (!char.abilities.length) { el.innerHTML = empty('✨','Nenhuma habilidade. Clique em + Adicionar para ver as habilidades do sistema.'); return; }
-        el.innerHTML = char.abilities.map((a,i) => abilityCard(a, i, 'abilities')).join('');
+    // Expansão de Domínio (objeto único)
+    if (char.dominio && (cat === 'all' || cat === 'dominio')) {
+        // Detecta se esta expansão está ativa e o tipo de base de rodadas
+        const isAtivo = _dominioAtivo && _dominioAtivo.name === char.dominio.name;
+        // baseRodadas: Incompleta=1, Completa/SemBarreiras/outros=3
+        const baseRodadas = (char.dominio.name || '').toLowerCase().includes('incompleta') ? 1 : 3;
+        const ativarBtn = isAtivo
+            ? `<button class="btn btn-sm btn-ghost" style="background:rgba(155,89,182,.25);color:#bc8cff;border-color:rgba(155,89,182,.5)" onclick="desativarDominio()">⏹ Desativar</button>`
+            : `<button class="btn btn-sm btn-accent" style="background:rgba(155,89,182,.35);border-color:#9b59b6" onclick="ativarDominio()">▶ Ativar</button>`;
+        parts.push(`<div class="item-card" style="border-left:3px solid #9b59b6${isAtivo?' box-shadow:0 0 10px rgba(155,89,182,.3)':''}">
+            <div class="item-card-header">
+                <span class="item-name">🌀 ${sanitize(char.dominio.name)}</span>
+                <div class="item-actions">
+                    ${ativarBtn}
+                    <button class="ic-btn" onclick="openExpansaoModal()">✏️</button>
+                    <button class="ic-btn danger" onclick="char.dominio=null;renderAbilities();autoSave()">🗑️</button>
+                </div>
+            </div>
+            <div class="item-detail collapse-toggle" onclick="toggleCollapse(this)">
+                <span class="detail-tag" style="background:#9b59b622;color:#bc8cff;border-color:#9b59b644">🌀 Domínio</span>
+                ${char.dominio.pe_cost?`<span class="detail-tag pe-tag">${char.dominio.pe_cost} PE</span>`:''}
+                ${isAtivo ? `<span class="detail-tag" style="background:rgba(155,89,182,.2);color:#bc8cff;border-color:rgba(155,89,182,.4);animation:domPulse 2s infinite">🔴 Ativo</span>` : ''}
+                <span class="collapse-arrow">▾</span>
+            </div>
+            <div class="item-desc-body"><p class="item-notes">${sanitize(char.dominio.desc||'')}</p></div>
+        </div>`);
     }
+    // Técnicas Inatas
+    char.techniques.forEach((t, i) => {
+        if (cat === 'all' || cat === 'tecnica') parts.push(abilityCard(t, i, 'techniques'));
+    });
+    // Habilidades de classe + personalizadas
+    char.abilities.forEach((a, i) => {
+        if (cat === 'all' || cat === 'classe') parts.push(abilityCard(a, i, 'abilities'));
+    });
+
+    if (!parts.length) {
+        const emptyData = {
+            all:     ['✨','Nenhuma habilidade ou poder. Clique em + Adicionar.'],
+            tecnica: ['🔮','Nenhuma técnica inata. Clique em + Do Sistema para ver o catálogo.'],
+            dominio: ['🌀','Expansão de Domínio ainda não definida.'],
+            classe:  ['⚡','Nenhuma habilidade de classe. Clique em + Do Sistema.']
+        };
+        const [icon, msg] = emptyData[cat] || emptyData.all;
+        el.innerHTML = empty(icon, msg);
+        if (cat === 'dominio') el.innerHTML += `<button class="btn btn-accent" style="margin:8px auto;display:block" onclick="openExpansaoModal()">Definir Expansão de Domínio</button>`;
+        return;
+    }
+    el.innerHTML = parts.join('');
 }
 
 function abilityCard(a, i, arr) {
-    const peBadge = a.pe > 0 ? `<span class="detail-tag pe-tag">${a.pe} PE</span>` : '';
+    const tm       = abilityTypeMeta(a, arr);
+    const peBadge  = a.pe > 0 ? `<span class="detail-tag pe-tag">${a.pe} PE</span>` : '';
+    const typeBadge = `<span class="detail-tag" style="background:${tm.color}22;color:${tm.color};border-color:${tm.color}55">${tm.icon} ${tm.label}</span>`;
+    const personagem = a.personagem ? `<span class="detail-tag" style="color:var(--muted);font-style:italic">👤 ${sanitize(a.personagem)}</span>` : '';
     return `<div class="item-card">
         <div class="item-card-header">
-            <span class="item-name">✨ ${sanitize(a.name)}</span>
+            <span class="item-name">${tm.icon} ${sanitize(a.name)}</span>
             <div class="item-actions">
                 <button class="ic-btn danger" onclick="removeItem('${arr}',${i})">🗑️</button>
             </div>
         </div>
         <div class="item-detail collapse-toggle" onclick="toggleCollapse(this)">
-            ${peBadge}${a.action?`<span class="detail-tag">${sanitize(a.action)}</span>`:''}
+            ${typeBadge}
+            ${peBadge}
+            ${a.action?`<span class="detail-tag">${sanitize(a.action)}</span>`:''}
             ${a.source?`<span class="detail-tag src-tag">${sanitize(a.source)}</span>`:''}
+            ${personagem}
             <span class="collapse-arrow">▾</span>
         </div>
         <div class="item-desc-body">
@@ -458,25 +667,56 @@ function renderInventory() {
     const el = document.getElementById('inventory-list');
     if (!el) return;
     if (!char.inventory.length) { el.innerHTML = empty('📦','Nenhum item. Clique em + Adicionar.'); return; }
-    const cats = ['Cat 0','Cat I','Cat II','Cat III','Cat IV'];
-    el.innerHTML = char.inventory.map((item,i) => `
-        <div class="item-card${item.equipado?' equipped-card':''}">
-            <div class="item-card-header">
-                <label class="equip-label">
+    el.innerHTML = char.inventory.map((item,i) => _buildInvItemHTML(item, i)).join('');
+}
+
+function _buildInvItemHTML(item, i) {
+    const armorType = (window.ARMOR_TYPES||[]).find(t => t.id === (item.tipo||''));
+    const isArmor   = armorType && armorType.id !== '';
+    const cats      = ['Cat 0','Cat I','Cat II','Cat III','Cat IV'];
+
+    if (isArmor) {
+        const defLabel = item.defBonus > 0 ? `+${item.defBonus} Defesa` : armorType.label;
+        return `<div class="armor-card${item.equipado?' is-equipped':''}">
+            <div class="armor-card-top">
+                <span class="armor-card-icon">${armorType.icon}</span>
+                <div class="armor-card-info">
+                    <span class="armor-card-name">${sanitize(item.name)}</span>
+                    <span class="armor-card-type">${armorType.label} · ${cats[parseInt(item.categoria)||0]} · ${item.espacos||1} esp.</span>
+                </div>
+                <span class="armor-card-badge">${defLabel}</span>
+            </div>
+            <div class="armor-toggle-row">
+                <label class="armor-toggle-lbl${item.equipado?' on':''}">
                     <input type="checkbox" ${item.equipado?'checked':''} onchange="toggleEquip(${i})">
-                    <span class="item-name">${sanitize(item.name)}</span>
+                    ${item.equipado ? 'Equipado — somando à Defesa' : 'Desequipado'}
                 </label>
-                <div class="item-actions">
+                <div class="armor-card-actions">
                     <button class="ic-btn" onclick="openItemModal(${i})">✏️</button>
                     <button class="ic-btn danger" onclick="removeItem('inventory',${i})">🗑️</button>
                 </div>
             </div>
-            <div class="item-detail">
-                <span class="detail-tag">${cats[parseInt(item.categoria)||0]}</span>
-                <span class="detail-tag">${item.espacos||1} espaço${(item.espacos||1)>1?'s':''}</span>
+            ${item.desc?`<div style="padding:4px 10px 7px;font-size:.72rem;color:var(--muted);line-height:1.45">${sanitize(item.desc)}</div>`:''}
+        </div>`;
+    }
+
+    return `<div class="item-card${item.equipado?' equipped-card':''}">
+        <div class="item-card-header">
+            <label class="equip-label">
+                <input type="checkbox" ${item.equipado?'checked':''} onchange="toggleEquip(${i})">
+                <span class="item-name">${sanitize(item.name)}</span>
+            </label>
+            <div class="item-actions">
+                <button class="ic-btn" onclick="openItemModal(${i})">✏️</button>
+                <button class="ic-btn danger" onclick="removeItem('inventory',${i})">🗑️</button>
             </div>
-            ${item.desc?`<p class="item-notes">${sanitize(item.desc)}</p>`:''}
-        </div>`).join('');
+        </div>
+        <div class="item-detail">
+            <span class="detail-tag">${cats[parseInt(item.categoria)||0]}</span>
+            <span class="detail-tag">${item.espacos||1} espaço${(item.espacos||1)>1?'s':''}</span>
+        </div>
+        ${item.desc?`<p class="item-notes">${sanitize(item.desc)}</p>`:''}
+    </div>`;
 }
 
 // ─────────────────────────────────────────────
@@ -577,8 +817,8 @@ function collectDanoExtra() {
 // ─────────────────────────────────────────────
 function openAbilityBrowserModal() {
     const cat = currentAbilityCat;
-    if (cat === 'tecnica') { openCustomAbilityModal(null, 'tecnica'); return; }
-    if (cat === 'dominio') { openExpansaoModal(); return; }
+    if (cat === 'tecnica') { openTechniqueBrowserModal(); return; }
+    if (cat === 'dominio') { openDominioBrowserModal(); return; }
 
     // Build browser modal
     const clsList = [...new Set(CLASS_ABILITIES.filter(a=>a.type==='Classe').map(a=>a.cls))];
@@ -643,9 +883,102 @@ function addAbilityFromBrowser(dataIdx) {
     renderAbilities(); autoSave();
     toast(`✅ ${sanitize(a.name)} adicionado!`);
 }
+function openTechniqueBrowserModal() {
+    const techList = (typeof TECHNIQUES_CATALOG !== 'undefined' ? TECHNIQUES_CATALOG : []).map((t, i) => `
+        <div class="ab-item">
+            <div class="ab-hdr" onclick="this.nextElementSibling.classList.toggle('open')">
+                <span class="ab-name">${sanitize(t.name)}</span>
+                <div style="display:flex;gap:4px;align-items:center">
+                    ${t.pe?`<span class="detail-tag pe-tag">${t.pe} PE</span>`:''}
+                    <span class="detail-tag">${sanitize(t.action)}</span>
+                    <span class="detail-tag src-tag">${sanitize(t.source||'FM')}</span>
+                    <button class="btn btn-accent btn-sm" onclick="event.stopPropagation();addTechniqueFromBrowser(${i})">+</button>
+                    <span class="ab-arrow">▸</span>
+                </div>
+            </div>
+            <div class="ab-desc">
+                ${t.personagem ? `<em style="color:var(--muted);font-size:.75rem">Usuário: ${sanitize(t.personagem)}</em><br>` : ''}
+                ${sanitize(t.desc)}
+            </div>
+        </div>`).join('');
+
+    openBaseModal('Técnicas Inatas — Catálogo',
+        `<div>
+            <input type="text" id="tech-search" placeholder="🔍 Buscar técnica..." oninput="filterTechniquesBySearch(this.value)" style="width:100%;padding:6px 10px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;margin-bottom:8px">
+            <div id="tech-list" style="max-height:420px;overflow-y:auto">${techList}</div>
+        </div>`, null);
+    document.getElementById('modal-save-btn').style.display = 'none';
+}
+function filterTechniquesBySearch(q) {
+    const lq = q.toLowerCase();
+    document.querySelectorAll('#tech-list .ab-item').forEach(el => {
+        const name = el.querySelector('.ab-name')?.textContent.toLowerCase() || '';
+        const desc = el.querySelector('.ab-desc')?.textContent.toLowerCase() || '';
+        el.style.display = (name.includes(lq) || desc.includes(lq)) ? '' : 'none';
+    });
+}
+function addTechniqueFromBrowser(idx) {
+    const t = (typeof TECHNIQUES_CATALOG !== 'undefined' ? TECHNIQUES_CATALOG : [])[idx];
+    if (!t) return;
+    char.techniques.push({ name: t.name, pe: t.pe, action: t.action, desc: t.desc, source: t.source || 'FM', type: 'TecnicaInata', personagem: t.personagem || '' });
+    renderAbilities(); autoSave();
+    toast(`✅ ${sanitize(t.name)} adicionada!`);
+}
 window.filterAbilities = filterAbilities;
 window.filterAbilitiesBySearch = filterAbilitiesBySearch;
 window.addAbilityFromBrowser = addAbilityFromBrowser;
+window.openTechniqueBrowserModal = openTechniqueBrowserModal;
+window.filterTechniquesBySearch = filterTechniquesBySearch;
+window.addTechniqueFromBrowser = addTechniqueFromBrowser;
+
+function openDominioBrowserModal() {
+    const entries = CLASS_ABILITIES.filter(a => a.type === 'ExpansaoDominio');
+    const listHTML = entries.length
+        ? entries.map((a, i) => `
+        <div class="ab-item">
+            <div class="ab-hdr" onclick="this.nextElementSibling.classList.toggle('open')">
+                <span class="ab-name">🌀 ${sanitize(a.name)}</span>
+                <div style="display:flex;gap:4px;align-items:center">
+                    ${a.pe ? `<span class="detail-tag pe-tag">${a.pe} PE</span>` : ''}
+                    <span class="detail-tag">${sanitize(a.action)}</span>
+                    <span class="detail-tag src-tag">${sanitize(a.source||'FM')}</span>
+                    <button class="btn btn-accent btn-sm" onclick="event.stopPropagation();addDominioFromBrowser(${i})">+ Usar</button>
+                    <span class="ab-arrow">▸</span>
+                </div>
+            </div>
+            <div class="ab-desc">${sanitize(a.desc)}</div>
+        </div>`).join('')
+        : '<p style="color:var(--muted);font-size:.8rem">Nenhuma Expansão de Domínio catalogada.</p>';
+    openBaseModal('🌀 Expansão de Domínio — Catálogo',
+        `<div>
+            <p style="font-size:.72rem;color:var(--muted);margin-bottom:8px">Selecione uma Expansão do sistema. Você poderá personalizar o nome depois.</p>
+            <div id="dom-browser-list" style="max-height:380px;overflow-y:auto">${listHTML}</div>
+            <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:8px">
+                <button class="btn btn-ghost" style="width:100%" onclick="closeModal();setTimeout(openExpansaoModal,140)">✏️ Definir Domínio totalmente customizado</button>
+            </div>
+        </div>`, null);
+    document.getElementById('modal-save-btn').style.display = 'none';
+}
+function addDominioFromBrowser(idx) {
+    const entries = CLASS_ABILITIES.filter(a => a.type === 'ExpansaoDominio');
+    const a = entries[idx];
+    if (!a) return;
+    // Pre-fill the customization form so user can name their unique domain
+    closeModal();
+    setTimeout(() => {
+        const prev = char.dominio;
+        char.dominio = { name: a.name, pe_cost: a.pe || 0, desc: a.desc };
+        openExpansaoModal();
+        // Patch the cancel button to restore previous state if user cancels
+        const cancelBtn = document.querySelector('#modal-overlay .modal-ftr .btn:not(#modal-save-btn)');
+        if (cancelBtn && !cancelBtn._patched) {
+            cancelBtn._patched = true;
+            cancelBtn.addEventListener('click', () => { char.dominio = prev; }, { once: true });
+        }
+    }, 140);
+}
+window.openDominioBrowserModal = openDominioBrowserModal;
+window.addDominioFromBrowser = addDominioFromBrowser;
 
 // ─────────────────────────────────────────────
 //  MODAL — CUSTOM ABILITY / TÉCNICA INATA
@@ -653,9 +986,18 @@ window.addAbilityFromBrowser = addAbilityFromBrowser;
 function openCustomAbilityModal(idx, catOverride) {
     const arr = catOverride === 'tecnica' ? char.techniques : char.abilities;
     const a = idx !== undefined ? arr[idx] : null;
-    const title = catOverride === 'tecnica' ? (a ? 'Editar Técnica Inata' : 'Nova Técnica Inata') : (a ? 'Editar Habilidade' : 'Nova Habilidade');
-    const placeholder = catOverride === 'tecnica' ? 'Descreva como sua técnica inata funciona...' : 'Descreva a habilidade...';
+    const isNew = idx === undefined && !catOverride;
+    const defaultType = arr === char.techniques ? 'TecnicaInata' : (a?.type || 'Classe');
+    const title = a ? `Editar ${a.type === 'TecnicaInata' ? 'Técnica Inata' : 'Habilidade'}` : 'Nova Habilidade / Técnica';
+    const typeRow = isNew ? `
+        <div class="mf-row"><div class="mf-col"><label>Tipo</label><select id="cust-type">
+            <option value="Classe">⚡ Habilidade de Classe</option>
+            <option value="TecnicaInata">🔮 Técnica Inata</option>
+            <option value="PoderParanormal">👁️ Poder Paranormal</option>
+            <option value="Costume">✨ Personalizada</option>
+        </select></div></div>` : '';
     openBaseModal(title, `
+        ${typeRow}
         <div class="mf-row"><div class="mf-col"><label>Nome*</label><input id="cust-name" type="text" value="${sanitize(a?.name||'')}"></div></div>
         <div class="mf-row">
             <div class="mf-col"><label>Custo PE</label><input id="cust-pe" type="number" value="${a?.pe||0}" min="0"></div>
@@ -663,22 +1005,42 @@ function openCustomAbilityModal(idx, catOverride) {
                 ${['Livre','Padrão','Movimento','Completa','Reação','Passiva','Variável'].map(o=>`<option${(a?.action||'')==o?' selected':''}>${o}</option>`).join('')}
             </select></div>
         </div>
-        <div class="mf-row"><div class="mf-col"><label>Descrição</label><textarea id="cust-desc" rows="4" placeholder="${placeholder}">${sanitize(a?.desc||'')}</textarea></div></div>`,
+        <div class="mf-row"><div class="mf-col"><label>Descrição</label><textarea id="cust-desc" rows="4" placeholder="Descreva os efeitos...">${sanitize(a?.desc||'')}</textarea></div></div>`,
     () => {
         const name = document.getElementById('cust-name')?.value;
         if (!name) { toast('⚠️ Nome obrigatório.'); return; }
+        const pickedType = isNew ? (document.getElementById('cust-type')?.value || 'Classe') : defaultType;
+        const targetArr  = pickedType === 'TecnicaInata' ? char.techniques : char.abilities;
+        const source = pickedType === 'TecnicaInata' ? 'Inata' : pickedType === 'PoderParanormal' ? 'Paranormal' : 'Custom';
         const obj = {
             name, pe: parseInt(document.getElementById('cust-pe')?.value)||0,
             action: document.getElementById('cust-action')?.value,
             desc: document.getElementById('cust-desc')?.value,
-            source: catOverride === 'tecnica' ? 'Inata' : 'Custom',
-            type: catOverride === 'tecnica' ? 'TecnicaInata' : 'Costume'
+            source, type: pickedType
         };
-        if (idx !== undefined) arr[idx] = obj; else arr.push(obj);
+        if (idx !== undefined) arr[idx] = obj; else targetArr.push(obj);
         renderAbilities(); autoSave(); closeModal();
     });
     document.getElementById('modal-save-btn').style.display = '';
 }
+
+// ─────────────────────────────────────────────
+//  MODAL — PROGRESSÃO NEX
+// ─────────────────────────────────────────────
+function openNexTableModal() {
+    const c = CLASSES_DATA[char.class];
+    if (!c || !c.nexTable) { toast('ℹ️ Nenhuma tabela NEX para esta classe.'); return; }
+    const rows = c.nexTable.map(row =>
+        `<tr><td style="width:50px;color:var(--accent);font-weight:600;padding:3px 6px">${row.nex}%</td><td style="font-size:.77rem;padding:3px 0">${sanitize(row.gains)}</td></tr>`
+    ).join('');
+    const bonusStr = c.attrBonus ? `<p style="font-size:.74rem;margin-bottom:8px">Atributos de classe: <strong style="color:var(--accent)">${c.attrBonus.join(' + ')}</strong></p>` : '';
+    openBaseModal(`📊 Progressão — ${c.label}`,
+        `<div>${bonusStr}<table style="width:100%;border-collapse:collapse">
+            <thead><tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 0;font-size:.72rem;color:var(--muted)">NEX</th><th style="text-align:left;padding:4px 0;font-size:.72rem;color:var(--muted)">Ganhos</th></tr></thead>
+            <tbody>${rows}</tbody></table></div>`, null);
+    document.getElementById('modal-save-btn').style.display = 'none';
+}
+window.openNexTableModal = openNexTableModal;
 
 // ─────────────────────────────────────────────
 //  MODAL — EXPANSÃO DE DOMÍNIO
@@ -758,8 +1120,13 @@ function openRitualModal(idx) {
 function openItemModal(idx) {
     const it = idx !== undefined ? char.inventory[idx] : null;
     const catOpts = ['Cat 0','Cat I','Cat II','Cat III','Cat IV'].map((c,i)=>`<option value="${i}"${it&&parseInt(it.categoria)===i?' selected':''}>${c}</option>`).join('');
+    const tipoOpts = (window.ARMOR_TYPES||[]).map(t=>`<option value="${t.id}"${(it?.tipo||'')==t.id?' selected':''}>${t.icon} ${t.label}${t.defBonus?' (+'+t.defBonus+' Def)':''}</option>`).join('');
     openBaseModal(it ? 'Editar Item' : 'Novo Item', `
         <div class="mf-row"><div class="mf-col"><label>Nome*</label><input id="item-name" type="text" value="${sanitize(it?.name||'')}"></div></div>
+        <div class="mf-row">
+            <div class="mf-col"><label>Tipo / Proteção</label><select id="item-tipo" onchange="_onItemTipoChange(this)">${tipoOpts}</select></div>
+            <div class="mf-col"><label>Bônus Defesa</label><input id="item-defbonus" type="number" value="${it?.defBonus||0}" min="0" max="20"></div>
+        </div>
         <div class="mf-row">
             <div class="mf-col"><label>Categoria</label><select id="item-cat">${catOpts}</select></div>
             <div class="mf-col"><label>Espaços</label><input id="item-espacos" type="number" value="${it?.espacos||1}" min="0"></div>
@@ -769,14 +1136,24 @@ function openItemModal(idx) {
         const name = document.getElementById('item-name')?.value;
         if (!name) { toast('⚠️ Nome obrigatório.'); return; }
         const obj = {
-            name, categoria: parseInt(document.getElementById('item-cat')?.value)||0,
+            name,
+            tipo: document.getElementById('item-tipo')?.value || '',
+            defBonus: parseInt(document.getElementById('item-defbonus')?.value)||0,
+            categoria: parseInt(document.getElementById('item-cat')?.value)||0,
             espacos: parseInt(document.getElementById('item-espacos')?.value)||1,
-            desc: document.getElementById('item-desc')?.value,
+            desc: document.getElementById('item-desc')?.value || '',
             equipado: it?.equipado||false
         };
         if (idx !== undefined) char.inventory[idx] = obj; else char.inventory.push(obj);
         renderInventory(); autoSave(); closeModal();
     });
+}
+function _onItemTipoChange(sel) {
+    const t = (window.ARMOR_TYPES||[]).find(t => t.id === sel.value);
+    if (t && t.defBonus > 0) {
+        const inp = document.getElementById('item-defbonus');
+        if (inp) inp.value = t.defBonus;
+    }
 }
 
 // ─────────────────────────────────────────────
@@ -804,7 +1181,9 @@ function removeItem(arr, idx) {
 }
 function toggleEquip(idx) {
     char.inventory[idx].equipado = !char.inventory[idx].equipado;
-    renderInventory(); autoSave();
+    renderInventory();
+    updateStats();
+    autoSave();
 }
 
 // ─────────────────────────────────────────────
@@ -901,7 +1280,7 @@ function syncUI() {
         const img = document.getElementById('portrait-img');
         if (img) img.src = char.portrait;
     }
-    drawPentagon();
+    renderAttrPips();
     updateStats();
     updateSkillsTable();
     updateOriginBox();
@@ -937,6 +1316,121 @@ function sanitize(s) {
 function empty(icon, msg) {
     return `<div class="empty-state"><span>${icon}</span><p>${msg}</p></div>`;
 }
+
+// ─────────────────────────────────────────────
+//  DOMÍNIO ATIVO
+// ─────────────────────────────────────────────
+let _dominioAtivo = null;
+
+function ativarDominio() {
+    if (!char.dominio) return;
+    const d = char.dominio;
+    const pe_cost = d.pe_cost || 0;
+    const nomeDom = d.name || 'Domínio';
+    const baseRodadas = nomeDom.toLowerCase().includes('incompleta') ? 1 : 3;
+    const peAtual = char.currentPE || 0;
+    const temPE = pe_cost === 0 || peAtual >= pe_cost;
+
+    if (!temPE) {
+        openBaseModal('🌀 Expansão de Domínio', `
+          <div style="text-align:center;padding:16px 0">
+            <div style="font-size:2.5rem;margin-bottom:10px">❌</div>
+            <p style="font-size:1rem;font-weight:700;color:#ff6b6b;margin-bottom:10px">Você não tem P. Esforço suficiente para expandir seu domínio!</p>
+            <p style="color:var(--muted);font-size:.88rem">Necessário: <b style="color:#ff6b6b">${pe_cost} PE</b> &nbsp;·&nbsp; Atual: <b style="color:var(--accent)">${peAtual} PE</b></p>
+            <p style="color:var(--muted);font-size:.75rem;margin-top:10px">Recupere PE antes de tentar expandir.</p>
+          </div>`, null);
+        document.getElementById('modal-save-btn').style.display = 'none';
+        return;
+    }
+
+    openBaseModal('🌀 Expandir Domínio', `
+      <div>
+        <p style="font-size:.95rem;margin-bottom:10px">Você pode expandir seu domínio. <b>Realmente quer fazer isso?</b></p>
+        <div style="background:rgba(155,89,182,.12);border:1px solid rgba(155,89,182,.4);border-radius:6px;padding:10px 14px;margin-bottom:14px">
+          <div style="font-weight:700;color:#bc8cff;font-size:.95rem;margin-bottom:4px">🌀 ${sanitize(nomeDom)}</div>
+          ${pe_cost ? `<div style="font-size:.82rem;color:#f0c060">Custo: <b>${pe_cost} PE</b> (você tem ${peAtual} PE)</div>` : ''}
+          <div style="font-size:.82rem;color:var(--muted);margin-top:4px">Duração: <b style="color:#bc8cff">${baseRodadas} + Nível de Aptidão em Domínio</b> rodadas</div>
+        </div>
+        <label style="font-size:.82rem;color:var(--muted);display:block;margin-bottom:4px">Nível de Aptidão em Domínio (1–5):</label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input id="dom-apt-inp" type="number" min="1" max="5" value="1"
+            style="width:64px;padding:5px 8px;background:var(--card2);border:1px solid var(--border);border-radius:4px;color:var(--fg);font-size:.95rem"
+            oninput="document.getElementById('dom-dur-preview').textContent=(${baseRodadas}+(+this.value||1))+' rodadas'">
+          <span style="font-size:.82rem;color:var(--muted)">→ duração: <b id="dom-dur-preview" style="color:#bc8cff">${baseRodadas + 1} rodadas</b></span>
+        </div>
+      </div>`,
+    () => {
+        const apt = Math.max(1, Math.min(5, parseInt(document.getElementById('dom-apt-inp')?.value) || 1));
+        const total = baseRodadas + apt;
+        if (pe_cost > 0) {
+            char.currentPE = Math.max(0, (char.currentPE || 0) - pe_cost);
+            updateStats(); autoSave();
+        }
+        _dominioAtivo = { name: nomeDom, pe_cost, maxRodadas: total, rodadasRestantes: total };
+        const w = document.getElementById('dom-atv-widget');
+        if (w) w.classList.remove('dom-atv-expired');
+        renderDominioAtivo();
+        renderAbilities();
+        closeModal();
+        toast(`🌀 <b>${sanitize(nomeDom)}</b> ativada — <b>${total}</b> rodadas${pe_cost ? ` · ${pe_cost} PE gastos` : ''}`);
+        const btn = document.querySelector('.rpanel-tab[onclick*="combate"]');
+        switchTab('combate', btn);
+    });
+}
+
+function desativarDominio() {
+    if (!_dominioAtivo) return;
+    const nome = _dominioAtivo.name;
+    _dominioAtivo = null;
+    const w = document.getElementById('dom-atv-widget');
+    if (w) w.classList.remove('active', 'dom-atv-expired');
+    toast(`⏹ <b>${sanitize(nome)}</b> desativada.`);
+    renderAbilities();
+}
+
+function renderDominioAtivo() {
+    const w = document.getElementById('dom-atv-widget');
+    if (!w) return;
+    if (!_dominioAtivo) { w.classList.remove('active'); return; }
+    w.classList.add('active');
+    const { name, pe_cost, maxRodadas, rodadasRestantes } = _dominioAtivo;
+    const pct = maxRodadas > 0 ? Math.max(0, rodadasRestantes / maxRodadas * 100) : 0;
+    const bar = document.getElementById('dom-atv-bar');
+    const nameEl = document.getElementById('dom-atv-name');
+    const roundsEl = document.getElementById('dom-atv-rounds');
+    const peEl = document.getElementById('dom-atv-pe');
+    if (bar) bar.style.width = pct + '%';
+    if (nameEl) nameEl.textContent = name;
+    if (roundsEl) {
+        if (rodadasRestantes <= 0) {
+            roundsEl.textContent = '✕ Expansão encerrada';
+            roundsEl.style.color = '#ff6b6b';
+        } else {
+            roundsEl.textContent = `${rodadasRestantes} rodada${rodadasRestantes !== 1 ? 's' : ''} restante${rodadasRestantes !== 1 ? 's' : ''}`;
+            roundsEl.style.color = pct <= 33 ? '#ff6b6b' : '#bc8cff';
+        }
+    }
+    if (peEl) peEl.textContent = pe_cost ? `${pe_cost} PE gastos` : '';
+}
+
+function dominioTickRound() {
+    if (!_dominioAtivo) return;
+    _dominioAtivo.rodadasRestantes -= 1;
+    if (_dominioAtivo.rodadasRestantes <= 0) {
+        _dominioAtivo.rodadasRestantes = 0;
+        renderDominioAtivo();
+        toast(`🌀 <b>${sanitize(_dominioAtivo.name)}</b> — <span style="color:#ff6b6b;font-weight:700">Expansão encerrada!</span>`, 5000);
+        const w = document.getElementById('dom-atv-widget');
+        if (w) w.classList.add('dom-atv-expired');
+    } else {
+        renderDominioAtivo();
+    }
+}
+
+window._dominioAtivo    = null;   // referência sincronizada via getter/setter não é necessária — acessar via window apenas para leitura em HTML
+window.ativarDominio    = ativarDominio;
+window.desativarDominio = desativarDominio;
+window.dominioTickRound = dominioTickRound;
 
 // ─────────────────────────────────────────────
 //  KEYBOARD SHORTCUTS

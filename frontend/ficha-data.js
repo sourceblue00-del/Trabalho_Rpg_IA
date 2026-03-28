@@ -13,6 +13,29 @@ const CLASSES_DATA = {
         pvAttr: 'vig', peAttr: 'pre',
         trainedCount: (int) => 3 + Math.max(0, int),
         proficiencies: ['Armas Simples', 'Armas Táticas', 'Proteções Leves'],
+        attrBonus: ['+1 FOR', '+1 VIG'],
+        nexTable: [
+            { nex:5,  gains:'Habilidades Base de Combatente, proficiências' },
+            { nex:10, gains:'Habilidade de Combatente' },
+            { nex:15, gains:'Habilidade de Combatente' },
+            { nex:20, gains:'+1 Atributo, Habilidade de Combatente' },
+            { nex:25, gains:'Habilidade de Combatente' },
+            { nex:30, gains:'Habilidade de Combatente (Proteção Pesada disponível)' },
+            { nex:35, gains:'Habilidade de Combatente' },
+            { nex:40, gains:'+1 Atributo, Habilidade de Combatente' },
+            { nex:45, gains:'Habilidade de Combatente' },
+            { nex:50, gains:'Habilidade de Combatente' },
+            { nex:55, gains:'Habilidade de Combatente' },
+            { nex:60, gains:'+1 Atributo, Habilidade de Combatente (Segurar o Gatilho disponível)' },
+            { nex:65, gains:'Habilidade de Combatente' },
+            { nex:70, gains:'Habilidade de Combatente' },
+            { nex:75, gains:'Habilidade de Combatente' },
+            { nex:80, gains:'+1 Atributo, Habilidade de Combatente' },
+            { nex:85, gains:'Habilidade de Combatente' },
+            { nex:90, gains:'Habilidade de Combatente' },
+            { nex:95, gains:'Habilidade de Combatente' },
+            { nex:99, gains:'+1 Atributo, Habilidade de Combatente' }
+        ],
         color: '#e74c3c'
     },
     especialista: {
@@ -22,6 +45,29 @@ const CLASSES_DATA = {
         pvAttr: 'vig', peAttr: 'pre',
         trainedCount: (int) => 7 + Math.max(0, int),
         proficiencies: ['Armas Simples', 'Proteções Leves'],
+        attrBonus: ['+1 AGI', '+1 INT'],
+        nexTable: [
+            { nex:5,  gains:'Habilidades Base de Especialista, +7 perícias treinadas' },
+            { nex:10, gains:'Habilidade de Especialista' },
+            { nex:15, gains:'Habilidade de Especialista' },
+            { nex:20, gains:'+1 Atributo, Habilidade de Especialista' },
+            { nex:25, gains:'Habilidade de Especialista' },
+            { nex:30, gains:'Habilidade de Especialista' },
+            { nex:35, gains:'Habilidade de Especialista' },
+            { nex:40, gains:'+1 Atributo, Habilidade de Especialista' },
+            { nex:45, gains:'Habilidade de Especialista' },
+            { nex:50, gains:'Habilidade de Especialista' },
+            { nex:55, gains:'Habilidade de Especialista' },
+            { nex:60, gains:'+1 Atributo, Habilidade de Especialista' },
+            { nex:65, gains:'Habilidade de Especialista' },
+            { nex:70, gains:'Habilidade de Especialista' },
+            { nex:75, gains:'Habilidade de Especialista' },
+            { nex:80, gains:'+1 Atributo, Habilidade de Especialista' },
+            { nex:85, gains:'Habilidade de Especialista' },
+            { nex:90, gains:'Habilidade de Especialista' },
+            { nex:95, gains:'Habilidade de Especialista' },
+            { nex:99, gains:'+1 Atributo, Habilidade de Especialista' }
+        ],
         color: '#3498db'
     },
     ocultista: {
@@ -32,6 +78,29 @@ const CLASSES_DATA = {
         trainedCount: (int) => 5 + Math.max(0, int),
         proficiencies: ['Armas Simples'],
         mandatorySkills: ['ocultismo','vontade'],
+        attrBonus: ['+1 INT', '+1 PRE'],
+        nexTable: [
+            { nex:5,  gains:'Rituais de 1° Círculo (3 rituais), Habilidades Base de Ocultista' },
+            { nex:10, gains:'Habilidade de Ocultista' },
+            { nex:15, gains:'Ritual de 2° Círculo disponível, Habilidade de Ocultista' },
+            { nex:20, gains:'+1 Atributo, Habilidade de Ocultista' },
+            { nex:25, gains:'Habilidade de Ocultista' },
+            { nex:30, gains:'Ritual de 3° Círculo disponível, Habilidade de Ocultista' },
+            { nex:35, gains:'Habilidade de Ocultista' },
+            { nex:40, gains:'+1 Atributo, Habilidade de Ocultista' },
+            { nex:45, gains:'Habilidade de Ocultista' },
+            { nex:50, gains:'Ritual de 4° Círculo disponível, Habilidade de Ocultista' },
+            { nex:55, gains:'Habilidade de Ocultista' },
+            { nex:60, gains:'+1 Atributo, Habilidade de Ocultista (Fluxo de Poder disponível)' },
+            { nex:65, gains:'Habilidade de Ocultista' },
+            { nex:70, gains:'Habilidade de Ocultista' },
+            { nex:75, gains:'Habilidade de Ocultista' },
+            { nex:80, gains:'+1 Atributo, Habilidade de Ocultista' },
+            { nex:85, gains:'Habilidade de Ocultista' },
+            { nex:90, gains:'Habilidade de Ocultista' },
+            { nex:95, gains:'Habilidade de Ocultista' },
+            { nex:99, gains:'+1 Atributo, Habilidade de Ocultista' }
+        ],
         color: '#9b59b6'
     },
     transformado: {
@@ -41,6 +110,29 @@ const CLASSES_DATA = {
         pvAttr: 'vig', peAttr: 'pre',
         trainedCount: (int) => 5 + Math.max(0, int),
         proficiencies: ['Armas Simples'],
+        attrBonus: ['+1 VIG', '+1 FOR'],
+        nexTable: [
+            { nex:5,  gains:'Transformação inicial, Característica de Transformação, Habilidades Base' },
+            { nex:10, gains:'Habilidade de Transformado' },
+            { nex:15, gains:'Habilidade de Transformado' },
+            { nex:20, gains:'+1 Atributo, Habilidade de Transformado' },
+            { nex:25, gains:'Habilidade de Transformado' },
+            { nex:30, gains:'Habilidade de Transformado' },
+            { nex:35, gains:'Nova Característica de Transformação, Habilidade de Transformado' },
+            { nex:40, gains:'+1 Atributo, Habilidade de Transformado' },
+            { nex:45, gains:'Habilidade de Transformado' },
+            { nex:50, gains:'Habilidade de Transformado' },
+            { nex:55, gains:'Habilidade de Transformado' },
+            { nex:60, gains:'+1 Atributo, Habilidade de Transformado' },
+            { nex:65, gains:'Habilidade de Transformado' },
+            { nex:70, gains:'Habilidade de Transformado' },
+            { nex:75, gains:'Nova Característica de Transformação, Habilidade de Transformado' },
+            { nex:80, gains:'+1 Atributo, Habilidade de Transformado' },
+            { nex:85, gains:'Habilidade de Transformado' },
+            { nex:90, gains:'Habilidade de Transformado' },
+            { nex:95, gains:'Habilidade de Transformado' },
+            { nex:99, gains:'+1 Atributo, Habilidade de Transformado' }
+        ],
         color: '#27ae60'
     },
     feiticeiro: {
@@ -50,6 +142,29 @@ const CLASSES_DATA = {
         pvAttr: 'vig', peAttr: 'pre',
         trainedCount: (int) => 4 + Math.max(0, int),
         proficiencies: ['Armas Simples'],
+        attrBonus: ['+1 INT', '+1 PRE'],
+        nexTable: [
+            { nex:5,  gains:'Técnica Inata (Funcionamento Básico), 2 Feitiços, 2 Mudanças de Fundamento, Conjuração Aprimorada' },
+            { nex:10, gains:'Habilidade de Especialização' },
+            { nex:15, gains:'Habilidade de Especialização' },
+            { nex:20, gains:'+2 Pontos de Atributo, Adiantar Evolução, Habilidade de Especialização' },
+            { nex:25, gains:'Habilidade de Especialização' },
+            { nex:30, gains:'Habilidade de Especialização' },
+            { nex:35, gains:'Habilidade de Especialização' },
+            { nex:40, gains:'+2 Pontos de Atributo, Habilidade de Especialização' },
+            { nex:45, gains:'Habilidade de Especialização' },
+            { nex:50, gains:'Foco Amaldiçoado, Habilidade de Especialização' },
+            { nex:55, gains:'Habilidade de Especialização' },
+            { nex:60, gains:'+2 Pontos de Atributo, Mudança de Fundamento adicional, Habilidade de Especialização' },
+            { nex:65, gains:'Habilidade de Especialização' },
+            { nex:70, gains:'Habilidade de Especialização' },
+            { nex:75, gains:'Habilidade de Especialização' },
+            { nex:80, gains:'+2 Pontos de Atributo, Habilidade de Especialização' },
+            { nex:85, gains:'Habilidade de Especialização' },
+            { nex:90, gains:'Habilidade de Especialização' },
+            { nex:95, gains:'Habilidade de Especialização' },
+            { nex:99, gains:'+2 Pontos de Atributo, O Honrado (Mestre dos Fundamentos)' }
+        ],
         color: '#f39c12'
     }
 };
@@ -92,7 +207,7 @@ const TRAINING_BONUS = {0:0, 1:5, 2:10, 3:15};
 const TRAINING_NAMES = ['Destreinado','Treinado','Veterano','Expert'];
 const ATTR_ABBR   = { agi:'AGI', str:'FOR', int:'INT', pre:'PRE', vig:'VIG' };
 const ATTR_LABEL  = { agi:'AGILIDADE', str:'FORÇA', int:'INTELECTO', pre:'PRESENÇA', vig:'VIGOR' };
-const ATTR_COLOR  = { agi:'#2ecc71', str:'#e74c3c', int:'#3498db', pre:'#9b59b6', vig:'#f39c12' };
+const ATTR_COLOR  = { agi:'#22c55e', str:'#ef4444', int:'#3b82f6', pre:'#a855f7', vig:'#eab308' };
 const ATTR_ORDER  = ['agi','str','int','pre','vig'];
 
 // ─────────────────────────────────────────────
@@ -150,13 +265,83 @@ const MF_ORIGINS = [
 //  ORIGENS — FM (Feiticeiros e Maldições)
 // ─────────────────────────────────────────────
 const FM_ORIGINS = [
-    { name:'Inato',                     skills:[], defBonus:0, power:'Talento Natural — Recebe 1 Talento e 1 Feitiço adicional com custo reduzido.' },
-    { name:'Herdado',                   skills:[], defBonus:0, power:'Herança de Clã — Técnicas e capacidades herdadas da linhagem sanguínea.' },
-    { name:'Derivado',                  skills:[], defBonus:0, power:'Energia Antinatural — Aptidão Amaldiçoada de Aura + recuperação de energia 1×/dia.' },
-    { name:'Restringido',               skills:[], defBonus:0, power:'Físico Abençoado — Deslocamento +3m, imune a doenças mundanas, resistência a venenos.' },
-    { name:'Feto Amaldiçoado Híbrido',  skills:[], defBonus:0, power:'Físico Amaldiçoado — Recebe uma Característica de Anatomia.' },
-    { name:'Sem Técnica',               skills:[], defBonus:0, power:'Empenho Implacável — +4 pontos de atributo extras para distribuir.' },
-    { name:'Corpo Amaldiçoado Mutante', skills:[], defBonus:0, power:'Mutação Abrupta — Inicia com 3 núcleos que pode alternar.' }
+    {
+        name:'Inato', skills:[], defBonus:0,
+        power:'Talento Natural — Recebe 1 Talento e 1 Feitiço adicional com custo reduzido.',
+        nexHints: [
+            { nex:5,  gains:'Técnica Inata inicial (Funcionamento Básico) + 2 Feitiços nível 0. 1 Feitiço com custo reduzido (Marca Registrada).' },
+            { nex:20, gains:'Feitiços nível 1 desbloqueados.' },
+            { nex:30, gains:'Feitiços nível 2 desbloqueados.' },
+            { nex:50, gains:'Feitiços nível 3 desbloqueados.' },
+            { nex:70, gains:'Feitiços nível 4 desbloqueados.' }
+        ]
+    },
+    {
+        name:'Herdado', skills:[], defBonus:0,
+        power:'Herança de Clã — Técnicas e capacidades herdadas da linhagem sanguínea.',
+        nexHints: [
+            { nex:5,  gains:'Técnica Inata do clã (Funcionamento Básico) + 2 Feitiços herdados. Bônus de atributo do clã.' },
+            { nex:20, gains:'Feitiços nível 1 + habilidade de clã.' },
+            { nex:35, gains:'Feitiços nível 2 + aprimoramento de linhagem.' },
+            { nex:55, gains:'Feitiços nível 3 + traço de clã avançado.' },
+            { nex:75, gains:'Feitiços nível 4 + técnica suprema do clã.' }
+        ]
+    },
+    {
+        name:'Derivado', skills:[], defBonus:0,
+        power:'Energia Antinatural — Aptidão Amaldiçoada de Aura + recuperação de energia 1×/dia.',
+        nexHints: [
+            { nex:5,  gains:'Aptidão de Aura ativa + 2 Feitiços. Recuperação de PE 1×/dia.' },
+            { nex:15, gains:'Aura de Combate: +1d4 dano elemental em ataques.' },
+            { nex:30, gains:'Feitiços nível 2; aura expande para 3m.' },
+            { nex:50, gains:'Feitiços nível 3; recuperação de energia 2×/dia.' },
+            { nex:70, gains:'Feitiços nível 4; aura concede resistência a aliados.' }
+        ]
+    },
+    {
+        name:'Restringido', skills:[], defBonus:0,
+        power:'Físico Abençoado — Deslocamento +3m, imune a doenças mundanas, resistência a venenos.',
+        nexHints: [
+            { nex:5,  gains:'Físico Abençoado: +3m deslocamento, imunidade a doenças; treina 4 perícias quaisquer.' },
+            { nex:20, gains:'+2 Pontos de Atributo (Força, Destreza ou Constituição).' },
+            { nex:35, gains:'Nova técnica marcial; limite de atributo pode superar 20.' },
+            { nex:50, gains:'+2 Pontos de Atributo; marca física distintiva reforçada.' },
+            { nex:70, gains:'Força absoluta: técnica marcial definitiva desbloqueada.' }
+        ]
+    },
+    {
+        name:'Feto Amaldiçoado Híbrido', skills:[], defBonus:0,
+        power:'Físico Amaldiçoado — Recebe uma Característica de Anatomia.',
+        nexHints: [
+            { nex:5,  gains:'1 Característica de Anatomia inicial (ex: braço extra, olhos múltiplos).' },
+            { nex:15, gains:'2ª Característica de Anatomia.' },
+            { nex:30, gains:'Integração híbrida: PV máximo +10, bônus em resistência.' },
+            { nex:50, gains:'3ª Característica de Anatomia; forma híbrida estabilizada.' },
+            { nex:75, gains:'Anatomia suprema: transformação completa disponível.' }
+        ]
+    },
+    {
+        name:'Sem Técnica', skills:[], defBonus:0,
+        power:'Empenho Implacável — +4 pontos de atributo extras para distribuir.',
+        nexHints: [
+            { nex:5,  gains:'+4 pontos de atributo extras. Compensação física excepcional.' },
+            { nex:20, gains:'+2 Pontos de Atributo adicionais (limite de 3 por atributo).' },
+            { nex:40, gains:'+2 Pontos de Atributo; pode superar limite de atributos físicos.' },
+            { nex:60, gains:'+2 Pontos de Atributo; ataque corpo a corpo ignora parte da RD.' },
+            { nex:99, gains:'Absoluto Limitado — poder equivalente a nível especial sem magia.' }
+        ]
+    },
+    {
+        name:'Corpo Amaldiçoado Mutante', skills:[], defBonus:0,
+        power:'Mutação Abrupta — Inicia com 3 núcleos que pode alternar.',
+        nexHints: [
+            { nex:5,  gains:'3 núcleos iniciais (cada um com PV e PE próprios). Alternância como ação bônus.' },
+            { nex:15, gains:'4º núcleo. Cada núcleo ganha +2 PE máximo.' },
+            { nex:30, gains:'Fusão parcial: pode usar habilidades de 2 núcleos simultaneamente.' },
+            { nex:55, gains:'5º núcleo; alternância vira ação livre.' },
+            { nex:80, gains:'Núcleo dominante: forma permanente com capacidades de todos os núcleos.' }
+        ]
+    }
 ].map(o => ({ ...o, source:'FM' }));
 
 const ALL_ORIGINS = [
@@ -237,8 +422,19 @@ const CLASS_ABILITIES = [
     { name:'Refinamento de Técnica',   cls:'feiticeiro',   source:'FM', type:'Classe',  pe:0, action:'Passiva',   desc:'Ao atingir NEX 35%, escolha uma expansão para sua Técnica Inata (adicione efeito secundário a critério do mestre). Pré-req: NEX 35%.' },
     { name:'Domínio em Gestação',      cls:'feiticeiro',   source:'FM', type:'Classe',  pe:4, action:'Completa',  desc:'Você pode manifestar uma versão parcial do seu Domínio Interno: área de 9m centrada em você; aliados recebem +2 em resistências, inimigos –1d em ataques. Dura 3 rodadas. Pré-req: Expansão de Domínio definida. NEX 50%.' },
     { name:'Transcendência',           cls:'feiticeiro',   source:'FM', type:'Classe',  pe:0, action:'Passiva',   desc:'Ao chegar a 0 PV, role Vontade (DT 15): sucesso te mantém em pé com 1 PV e +4 PE recuperados. Falha: desmaiado normalmente. 1×/missão. NEX 70%.' },
+    { name:'Expansão Maestral',        cls:'feiticeiro',   source:'FM', type:'Classe',  pe:0, action:'Passiva',   desc:'Você pode ativar expansões de domínio possuindo apenas uma mão livre (em vez de duas). Enquanto expandindo, ataques a distância não causam ataques de oportunidade contra você. Nível 12. Pré-req: Expansão de Domínio Completa.' },
+    // ══ EXPANSÕES DE DOMÍNIO ══
+    // BÔNUS AUTOMÁTICOS AO EXPANDIR (qualquer tipo, enquanto ativa): +2 em todos os níveis de aptidão exceto BAR e DOM (pode ultrapassar limite se já tiver apt 1+); +2 em Confronto de Domínio; movimento dobra dentro da própria expansão; custo dos Feitiços -DOM nível; todos os Feitiços ganham benefício de ritual (escolhido por categoria: Dano/Especial/Auxiliar/Cura). Ao tentar abrir: inimigos no alcance podem reagir com Golpe de Oportunidade (teste de concentração se atingido; falha = perde a ação, mas sem exaustão).
+    // EFEITOS DE EXPANSÃO (definidos na criação do personagem, não mudam sem treinamento): apt.DOM 1–2 = 1 efeito; apt.DOM 3–4 = 2 efeitos; apt.DOM 5 = 3 efeitos. Tipos — Amplif. Técnica: +dano nos Feitiços [apt1→+1d+5 | apt2→+2d+5 | apt3→+3d+10 | apt4→+4d+10 | apt5→+5d+15], +CD resistências [+2/+4/+6/+8/+10], -RD inimigos [3/6/10/imune perde resistência+12/idem+15]. Amplif. Corporal: +dano corpo [apt1→+2níveis+5 | ... | apt5→+10níveis+15], +atributos físicos [+2/+4/+6/+8/+10 em 2 atrib, máx 30], +RD [+3/+6/+9/+12/+15 contra 3–5 tipos], +DEF [+3/+5/+7/+9/+12]. Efeito Ambiental: dano por turno [1d10+10 / 2d8+15 / 2d10+20 / 2d12+25 / 3d10+35], condições (TR no início do turno, duram 1 rodada), lentidão [-3/-6/-9/-12/-18m]. Efeito Especial: mecânica única negociada com Narrador (ex: Aposta Mortal). Acerto Garantido não conta no limite.
+    { name:'Expansão de Domínio Incompleta', cls:'feiticeiro', source:'FM', type:'ExpansaoDominio', pe:15, action:'Ação Comum',
+      desc:'[2 mãos livres + fala] Área aberta (sem barreiras): 4,5m × bônus de treinamento, adaptando-se ao ambiente. Dura (1 + nível de aptidão em Domínio) rodadas — ex: apt.DOM 1 = 2 rodadas; apt.DOM 3 = 4 rodadas. LIMITAÇÃO: efeitos de expansão ficam limitados ao nível 3 de aptidão — não crescem além sem a Completa. Exaustão pós-uso: bloqueada por 1 rodada. Pré-req: Apt. Domínio 1, Nível 8.' },
+    { name:'Expansão de Domínio Completa',   cls:'feiticeiro', source:'FM', type:'ExpansaoDominio', pe:20, action:'Ação Comum',
+      desc:'[2 mãos livres + fala] Esfera fechada de 9m que aprisiona alvos. Dura (3 + nível de aptidão em Domínio) rodadas — ex: apt.DOM 1 = 4 rodadas; apt.DOM 3 = 6 rodadas. Barreira invisível por dentro (não pode ser alvejada internamente — só ataques em área nível 3+ ou Feitiços destrutivos a afetam). Resistência do domo = dobro do PV das paredes de Técnicas de Barreira. Efeitos de expansão crescem até apt 5 sem limitação. Exaustão pós-uso: bloqueada por 2 rodadas. Pré-req: Técnicas de Barreira, Expansão Incompleta, BAR+DOM apt 3, Nível 10.' },
+    { name:'Acerto Garantido',               cls:'feiticeiro', source:'FM', type:'ExpansaoDominio', pe:5,  action:'Passiva (add-on)',
+      desc:'Add-on para Expansão Completa (+5 PE, custo total 25 PE). NÃO conta no limite de efeitos de expansão. Você escolhe antecipadamente 1 efeito garantido (ex: "Feitiços de nível 3+", "ataques desarmados", "causar Paralisia" — condições extremas como Desmembramento são proibidas). Aplicado no INÍCIO de cada turno contra todos os alvos elegíveis: jogadas de ataque sempre acertam; TR sempre falham. Condições do AG duram 1 rodada; após 2 rodadas com condição de Incapacitação, o alvo recupera 1 ação + metade do movimento. AG não-letal (voto/informação): em vez do efeito, ganha Abertura 0,2s — teste Feitiçaria vs Atenção para ignorar reações ao abrir (incluindo Golpes de Oportunidade). Exaustão pós-uso: bloqueada por 4 rodadas. Pré-req: Expansão Completa, Treinamento em Feitiçaria, BAR+DOM apt 4, Nível 14.' },
+    { name:'Expansão de Domínio Sem Barreiras', cls:'feiticeiro', source:'FM', type:'ExpansaoDominio', pe:25, action:'Ação Comum',
+      desc:'[2 mãos livres + fala] Mesmos efeitos da Completa + Acerto Garantido (25 PE total), mas SEM barreiras físicas. Dura (3 + nível de aptidão em Domínio) rodadas, igual à Completa. Em troca, o AG tem alcance superior: atravessa barreiras de outras expansões, podendo atingir alvos por fora delas. Exaustão pós-uso: bloqueada por 5 rodadas. Pré-req: Acerto Garantido, Mestre em Feitiçaria, BAR+DOM apt 5, Nível 20.' },
     // ══ UNIVERSAIS / ESPECIAIS ══
-    { name:'Expansão de Domínio',      cls:'feiticeiro',   source:'FM', type:'ExpansaoDominio', pe:0, action:'Ação Completa', desc:'Manifesta o Domínio Interno do feiticeiro, aprisionando o alvo. Dentro do domínio, as técnicas do conjurador são aprimoradas e não podem ser esquivadas. Consome quantidade absurda de energia. Única por personagem.' },
     { name:'Poder Paranormal',         cls:'todas',        source:'OP', type:'PoderParanormal',  pe:0, action:'Variável',   desc:'Poder concedido pelo Outro Lado. Descreva o poder e escolha um elemento: Sangue, Morte, Conhecimento, Energia ou Medo.' }
 ];
 
@@ -248,6 +444,18 @@ const CLASS_ABILITIES = [
 const DAMAGE_TYPES  = ['Balístico','Corte','Impacto','Perfuração','Fogo','Eletricidade','Frio','Químico','Mental','Paranormal'];
 const ATTACK_SKILLS = ['Luta','Pontaria','Atletismo (arremesso)'];
 const DAMAGE_ATTRS  = ['Força','Agilidade','Intelecto','Presença','Vigor','Nenhum'];
+
+// ─────────────────────────────────────────────
+//  TIPOS DE ARMADURA / PROTEÇÃO
+// ─────────────────────────────────────────────
+const ARMOR_TYPES = [
+    { id: '',                label: 'Item Geral',          defBonus: 0,  icon: '📦' },
+    { id: 'escudo',          label: 'Escudo',              defBonus: 2,  icon: '🛡️' },
+    { id: 'armadura-leve',   label: 'Armadura Leve',       defBonus: 2,  icon: '🥋' },
+    { id: 'armadura-media',  label: 'Armadura Média',      defBonus: 4,  icon: '⚙️' },
+    { id: 'armadura-pesada', label: 'Armadura Pesada',     defBonus: 6,  icon: '🪖' },
+    { id: 'amaldicado',      label: 'Item Amaldiçoado',    defBonus: 0,  icon: '🌀' },
+];
 const ELEMENTS      = ['Sangue','Morte','Conhecimento','Energia','Medo'];
 const CIRCLES       = ['1° Círculo','2° Círculo','3° Círculo','4° Círculo'];
 const CIRCLE_PE     = [1, 3, 6, 10];
@@ -261,4 +469,106 @@ const PATENTES = [
     { min:50,  name:'Agente Especial',      credito:'Médio',     limites:'Cat I: 3 — Cat II: 2 — Cat III: 1' },
     { min:100, name:'Oficial de Operações', credito:'Alto',      limites:'Cat I: 3 — Cat II: 3 — Cat III: 2 — Cat IV: 1' },
     { min:200, name:'Agente de Elite',      credito:'Ilimitado', limites:'Cat I: 3 — Cat II: 3 — Cat III: 3 — Cat IV: 2' }
+];
+
+// ─────────────────────────────────────────────
+//  CATÁLOGO DE TÉCNICAS INATAS (FM — Enciclopédia Amaldiçoada)
+// ─────────────────────────────────────────────
+const TECHNIQUES_CATALOG = [
+    {
+        name: 'Proporções',
+        personagem: 'Kento Nanami',
+        source: 'FM',
+        pe: 0,
+        action: 'Ação Bônus',
+        desc: 'Divide o alvo em dez linhas, marcando um ponto fraco na proporção 7:3. Ataques no ponto fraco recebem −2 no acerto mas causam +1d8 de dano e +2 ao total. Níveis superiores aumentam o penalizador e dano, além de reduzirem a margem de crítico.'
+    },
+    {
+        name: 'Boneco de Palha',
+        personagem: 'Nobara Kugisaki',
+        source: 'FM',
+        pe: 0,
+        action: 'Variável',
+        desc: 'Usa pregos imbuídos de energia amaldiçoada como projéteis com o martelo e um boneco de palha. Disparar pregos causa 1d8 por prego (Luta/Pontaria). Ressonância: coloca vestígios do alvo na boneca e os danos que a boneca sofrer são refletidos no alvo (infinito de alcance).'
+    },
+    {
+        name: 'Boogie Woogie',
+        personagem: 'Aoi Todo',
+        source: 'FM',
+        pe: 0,
+        action: 'Ação Bônus',
+        desc: 'Ao bater palmas, troca instantaneamente a posição de dois alvos válidos (que tenham energia mínima) dentro de alcance. Pode incluir a si mesmo. Criaturas movidas ficam desprevenidas ao falhar em TR de Reflexos.'
+    },
+    {
+        name: 'Chamas do Desastre',
+        personagem: 'Jogo',
+        source: 'FM',
+        pe: 1,
+        action: 'Ação Comum',
+        desc: 'Cria e controla fogo e lava, fisicamente ou telepaticamente. Nível 0: criar chama e disparo ardente (1d10 queimante). Nível 1: aura de calor (2d6 aura), orbe de fogo (3d8). Nível 2: combustão imediata a distância (4d8 + incendiado), explosão flamejante em área.'
+    },
+    {
+        name: 'Dez Sombras',
+        personagem: 'Megumi Fushiguro',
+        source: 'FM',
+        pe: 2,
+        action: 'Ação Comum',
+        desc: 'Invoca shikigamis através de sombras nas mãos. Cada shikigami tem características próprias e pode ser exorcizado permanentemente. Inclui: Serpentes Divinas, Toad, Nue, Coelho, Tábua de Pedra, Max Elephant, Tigre Coroado e o lendário Mahoraga.'
+    },
+    {
+        name: 'Fala Amaldiçoada',
+        personagem: 'Toge Inumaki',
+        source: 'FM',
+        pe: 2,
+        action: 'Ação Comum',
+        desc: 'Reforça as palavras do usuário com energia amaldiçoada, obrigando o alvo a executar o comando. Comandos simples (parar, corra) até poderosos (exploda). Custo em PE e desgaste pessoal aumentam conforme o poder do comando. O usuário fala apenas em termos de oniguiri para preservar a voz.'
+    },
+    {
+        name: 'Ilimitado',
+        personagem: 'Satoru Gojo',
+        source: 'FM',
+        pe: 3,
+        action: 'Passiva/Ação',
+        desc: 'Traz para a realidade o conceito matemático do infinito, manipulando espaço. Passiva: Infinito (barreira automática que desacelera tudo). Ativo: Azul (atração), Vermelho (repulsão), Roxo (vazio destrutivo). Com os Seis Olhos, o custo de energia é quase zero.'
+    },
+    {
+        name: 'Manipulação de Sangue',
+        personagem: 'Clã Kamo / Choso',
+        source: 'FM',
+        pe: 1,
+        action: 'Ação Comum',
+        desc: 'Controla sangue — do próprio corpo ou de alvos marcados — para criar projéteis, lâminas e escudos. Convergência: concentra sangue em projéteis perfurantes de alta velocidade. Extensão: espalha sangue em área. Mais poderoso quando usada com o próprio sangue.'
+    },
+    {
+        name: 'Formação de Gelo',
+        personagem: 'Uraume',
+        source: 'FM',
+        pe: 1,
+        action: 'Ação Comum',
+        desc: 'Cria e controla gelo, congelando alvos e o ambiente. Pode criar paredes, lâminas e tempestades de gelo. Criaturas afetadas podem ser imobilizadas pela condição Congelado.'
+    },
+    {
+        name: 'Santuário',
+        personagem: 'Ryomen Sukuna',
+        source: 'FM',
+        pe: 2,
+        action: 'Ação Comum',
+        desc: 'Produz cortes invisíveis a partir da energia amaldiçoada. Dois tipos: Desmantelar (corte simples que ignora defesas) e Clivar (corte amplificado focado em criaturas, devastador contra amaldiçoados). A técnica circunda de mistérios; seus limites verdadeiros são desconhecidos.'
+    },
+    {
+        name: 'Manipulação de Maldições',
+        personagem: 'Suguru Geto',
+        source: 'FM',
+        pe: 2,
+        action: 'Ação Completa',
+        desc: 'Absorve espíritos amaldiçoados exorcizados para usá-los como armas. Pode armazenar um número limitado de maldições e invocá-las em combate. Maldições mais fortes consomem mais PE. Pode combinar maldições para criar efeitos únicos.'
+    },
+    {
+        name: 'Transfiguração Inerte',
+        personagem: 'Mahito',
+        source: 'FM',
+        pe: 2,
+        action: 'Ação Comum',
+        desc: 'Distorce e remolda a alma — e, por consequência, o corpo — de qualquer criatura tocada. Pode transformar, deformar ou matar ao manipular a forma da alma. Toque direto necessário. Imune a esta técnica quem tiver alma excepcionalmente firme.'
+    }
 ];
